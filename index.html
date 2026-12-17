@@ -1732,6 +1732,28 @@ async function pausarEntrega(id) {
         sincronizarFirebaseAutomatica(); 
         carregarPainelDespacho(); 
     }
+    // Mantém a observação do beneficiário separada dos registros internos de logística.
+    // Também limpa visualmente os marcadores de cancelamento gravados por versões antigas.
+    function obterObservacaoUsuario(registro) {
+        const texto = String((registro && registro.observacao) || '').trim();
+        if (!texto) return '';
+
+        return texto
+            .split(/\s*\|\s*/)
+            .filter(parte => !/^\[?\s*Cancelado\s+saldo\s+de\s+[\d.,]+\s*m(?:³|3)\s+por\s+[^\]]+?\s*\]?$/i.test(parte.trim()))
+            .join(' | ')
+            .replace(/^\s*\|\s*|\s*\|\s*$/g, '')
+            .trim();
+    }
+
+    // Detecta pedidos já cancelados antes desta correção, cujo marcador ficou
+    // indevidamente gravado dentro de observacao. Isso evita que retornem à fila.
+    function pedidoJaCanceladoNaLogistica(registro) {
+        if (registro && registro.logisticaCancelada === true) return true;
+        const texto = String((registro && registro.observacao) || '');
+        return /\[?\s*Cancelado\s+saldo\s+de\s+[\d.,]+\s*m(?:³|3)\s+por\s+[^\]]+?\s*\]?/i.test(texto);
+    }
+
     async function retomarEntrega(id) {
         const index = records.findIndex(r => r.id === id); if (index === -1) return;
         records[index].logisticaPausada = false; records[index].logisticaMotivo = ""; records[index].synced = false;
@@ -1770,6 +1792,9 @@ function carregarPainelDespacho() {
         
         // --- 1. FILTRO: Cargas pausadas somem da tela dos agentes ---
         let pendentes = records.filter(r => {
+            // Cancelamentos antigos e novos não devem permanecer na fila de pendências.
+            if (pedidoJaCanceladoNaLogistica(r)) return false;
+
             if (r.logisticaPausada) {
                 if (!isGestor) return false; 
             }
@@ -1969,7 +1994,8 @@ function carregarPainelDespacho() {
                 
                 let codOneLine = `<span style="white-space: nowrap; font-size: 0.7rem;">${(r.codigo || "").replace(/DC[-:]?/, '<strong style="color:var(--danger-color);">DC:</strong>')}</span>`;
                 
-                let obsHtml = r.observacao ? `<div style="background: #fee2e2; border: 1px solid #fca5a5; color: #b91c1c; padding: 6px; border-radius: 6px; font-size: 0.85rem; margin: 8px 0; box-shadow: inset 0 1px 2px rgba(0,0,0,0.05);"><strong>⚠️ Obs:</strong> ${r.observacao}</div>` : '';
+                let observacaoUsuario = obterObservacaoUsuario(r);
+                let obsHtml = observacaoUsuario ? `<div style="background: #fee2e2; border: 1px solid #fca5a5; color: #b91c1c; padding: 6px; border-radius: 6px; font-size: 0.85rem; margin: 8px 0; box-shadow: inset 0 1px 2px rgba(0,0,0,0.05);"><strong>⚠️ Obs:</strong> ${observacaoUsuario}</div>` : '';
 
                 h += `<div class="dispatch-card ${classeCard}" ${estiloCard} style="width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 8px; margin-bottom: 12px; background: #fff; border: 1px solid #ddd; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
                         
@@ -2031,7 +2057,10 @@ function clearFormFields() {
         const r = records.find(x => x.id === id); if (!r) return; 
         if (currentUserNivel !== 'admin' && currentUserNivel !== 'supervisor' && r.emailCriador !== currentUserEmail) { alert(`🔒 ACESSO NEGADO`); return; }
         editandoId = id; 
-        ['nome','rg','telefone','bairro','rua','numero','localizacaoAgua','referenciaAgua','observacao'].forEach(f => document.getElementById(f).value = r[f] || '');
+        ['nome','rg','telefone','bairro','rua','numero','localizacaoAgua','referenciaAgua','observacao'].forEach(f => {
+            const campo = document.getElementById(f);
+            if (campo) campo.value = f === 'observacao' ? obterObservacaoUsuario(r) : (r[f] || '');
+        });
         if(document.getElementById('qtdFamilias')) document.getElementById('qtdFamilias').value = r.qtdFamilias || 1;
 		document.getElementById('checkLona').checked = r.qtdLona>0; document.getElementById('qtdLona').value = r.qtdLona||'';
         document.getElementById('checkTelha').checked = r.qtdTelha>0; document.getElementById('qtdTelha').value = r.qtdTelha||''; document.getElementById('checkTelhaEntrega').checked = r.telhaRequerEntrega||false;
@@ -2119,7 +2148,7 @@ function clearFormFields() {
                 const idx = records.findIndex(x => x.id === editandoId);
                 if (idx !== -1) {
                     diffL = qL - (records[idx].qtdLona || 0); diffT = qT - (records[idx].qtdTelha || 0); diffC = qC - (records[idx].qtdCesta || 0);
-                    records[idx] = { ...records[idx], nome:nm, rg, telefone:tel, bairro:bai, rua:ru, numero:nu, localizacaoAgua:lAg, referenciaAgua:rAg, observacao:ob, qtdLona:qL, qtdTelha:qT, telhaRequerEntrega:rEnt, qtdCesta:qC, qtdAgua:qA, tipoAgua:tA, dataInicioAgua:dtIniA, dataFimAgua:dtFimA, qtdAguaEntregue:qAe, signatureData:sig, fotoRg:fo, synced:false, agente:nAg, qtdFamilias: qFam };
+                    records[idx] = { ...records[idx], nome:nm, rg, telefone:tel, bairro:bai, rua:ru, numero:nu, localizacaoAgua:lAg, referenciaAgua:rAg, observacao:ob, logisticaCancelada: (records[idx].logisticaCancelada === true || pedidoJaCanceladoNaLogistica(records[idx])), qtdLona:qL, qtdTelha:qT, telhaRequerEntrega:rEnt, qtdCesta:qC, qtdAgua:qA, tipoAgua:tA, dataInicioAgua:dtIniA, dataFimAgua:dtFimA, qtdAguaEntregue:qAe, signatureData:sig, fotoRg:fo, synced:false, agente:nAg, qtdFamilias: qFam };
                     if(typeof registrarLog === 'function') await registrarLog("EDIÇÃO", `Alterou Cód: [${records[idx].codigo}]`); 
                     alert('Atualizado!');
                 }
@@ -2456,7 +2485,8 @@ function clearFormFields() {
                 if(eArr.length > 0) detEnd += eArr.join(' | ') + `<br>`;
                 if(r.telefone) detEnd += `📞 ${pv ? r.telefone : '***'}<br>`;
                 if(r.codigo) detEnd += `🏷️ <strong>Cód:</strong> <span style="white-space: nowrap;">${r.codigo.replace(/DC[-:]?/, '<strong style="color:var(--danger-color);">DC:</strong>')}</span><br>`;
-                if(r.observacao) detEnd += `<span style="color:var(--danger-color); font-weight:bold;">Obs: ${r.observacao}</span><br>`;
+                let observacaoUsuarioRelatorio = obterObservacaoUsuario(r);
+                if(observacaoUsuarioRelatorio) detEnd += `<span style="color:var(--danger-color); font-weight:bold;">Obs: ${observacaoUsuarioRelatorio}</span><br>`;
 
                 let mArr = [];
                 if(r.qtdLona > 0 && (mt || isL)) mArr.push(`⛺ Lona: ${Number(r.qtdLona.toFixed(2))}m²`); 
@@ -3328,13 +3358,17 @@ function abrirMapaDireto(loc, bairro, rua, num) {
         let r = records[idx];
         let entregue = r.qtdAguaEntregue || 0;
         
-        // Zera a falta igualando o solicitado com o entregue
-        r.qtdAgua = entregue; 
-        
-        // Adiciona registro na observação
-        let obsCancelamento = `[Cancelado saldo de ${falta}m³ por ${currentUserEmail}]`;
-        r.observacao = r.observacao ? `${r.observacao} | ${obsCancelamento}` : obsCancelamento;
-        
+        // Zera a falta igualando o solicitado com o entregue.
+        // A flag também encerra rotas contínuas, que não dependem do saldo para
+        // aparecer na fila (a fila considera a data final da rota).
+        r.qtdAgua = entregue;
+        r.logisticaCancelada = true;
+        r.logisticaCanceladaEm = new Date().toISOString();
+        r.logisticaCanceladaPor = currentUserEmail;
+        r.logisticaCanceladaSaldo = Number(falta) || 0;
+
+        // Não alterar r.observacao: o histórico do cancelamento fica na auditoria
+        // registrada abaixo, separado da observação escrita para o beneficiário.
         r.synced = false;
         localStorage.setItem('defesaCivilRecords', JSON.stringify(records));
         
