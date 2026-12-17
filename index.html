@@ -1043,6 +1043,12 @@ function verificarAcesso() {
 
     let editandoId = null; 
     let records = JSON.parse(localStorage.getItem('defesaCivilRecords')) || [];
+    // Corrige imediatamente o cache local, sem apagar observações legítimas.
+    const observacoesLegadasLocaisCorrigidas = migrarObservacoesLegadas(records);
+    if (observacoesLegadasLocaisCorrigidas > 0) {
+        localStorage.setItem('defesaCivilRecords', JSON.stringify(records));
+        console.info(`[MIGRAÇÃO] ${observacoesLegadasLocaisCorrigidas} observação(ões) logística(s) corrigida(s) no cache local.`);
+    }
 
  function buscarCadastroExistente(campo) {
         if(editandoId || typeof records === 'undefined' || records.length === 0) return; 
@@ -1495,9 +1501,19 @@ function toggleTipoAgua() {
         
         unsubscribeSnapshot = db.collection("doacoes_capanema").onSnapshot((snapshot) => {
             let nuvemRecords = []; 
+            let quantidadeMigradaNuvem = 0;
             snapshot.forEach(doc => { 
                 let data = doc.data(); 
-                data.synced = true; 
+                const observacaoOriginal = String(data.observacao == null ? '' : data.observacao);
+                const observacaoLimpa = limparMarcadoresLogisticaDaObservacao(observacaoOriginal);
+                if (observacaoLimpa !== observacaoOriginal) {
+                    // O documento antigo está contaminado: prepara a atualização do Firestore.
+                    data.observacao = observacaoLimpa;
+                    data.synced = false;
+                    quantidadeMigradaNuvem++;
+                } else {
+                    data.synced = true;
+                }
                 nuvemRecords.push(data); 
             });
             
@@ -1511,6 +1527,13 @@ function toggleTipoAgua() {
             
             carregarPainelDespacho();
             if (!document.getElementById('reportSection').classList.contains('hidden')) generateReport();
+
+            // Persiste a limpeza retroativa nos próprios documentos do Firestore.
+            // O sincronizador envia somente os registros marcados como synced:false.
+            if (quantidadeMigradaNuvem > 0) {
+                console.info(`[MIGRAÇÃO] Corrigindo ${quantidadeMigradaNuvem} observação(ões) antiga(s) no Firestore.`);
+                sincronizarFirebaseAutomatica();
+            }
         });
     }
 
@@ -1732,18 +1755,43 @@ async function pausarEntrega(id) {
         sincronizarFirebaseAutomatica(); 
         carregarPainelDespacho(); 
     }
-    // Mantém a observação do beneficiário separada dos registros internos de logística.
-    // Também limpa visualmente os marcadores de cancelamento gravados por versões antigas.
-    function obterObservacaoUsuario(registro) {
-        const texto = String((registro && registro.observacao) || '').trim();
-        if (!texto) return '';
+    // Remove do campo observacao qualquer marcador interno antigo de cancelamento.
+    // O texto digitado pelo usuário (ex.: "20 cúbicos") é preservado.
+    function limparMarcadoresLogisticaDaObservacao(valor) {
+        const textoOriginal = String(valor == null ? '' : valor);
+        if (!textoOriginal.trim()) return '';
 
-        return texto
+        return textoOriginal
             .split(/\s*\|\s*/)
-            .filter(parte => !/^\[?\s*Cancelado\s+saldo\s+de\s+[\d.,]+\s*m(?:³|3)\s+por\s+[^\]]+?\s*\]?$/i.test(parte.trim()))
+            .filter(parte => {
+                const item = parte.trim();
+                return !/^\[?\s*Cancelado\s+saldo\s+de\s+[\d.,]+\s*m(?:³|3)\s+por\s+[^\]]+?\s*\]?$/i.test(item);
+            })
+            .map(parte => parte.trim())
+            .filter(Boolean)
             .join(' | ')
-            .replace(/^\s*\|\s*|\s*\|\s*$/g, '')
             .trim();
+    }
+
+    // Sempre apresenta observação limpa, inclusive em registros antigos.
+    function obterObservacaoUsuario(registro) {
+        return limparMarcadoresLogisticaDaObservacao(registro && registro.observacao);
+    }
+
+    // Migração do cache local: remove os marcadores antigos e marca os documentos
+    // para envio ao Firestore quando a conexão e a sessão estiverem disponíveis.
+    function migrarObservacoesLegadas(registros) {
+        let alterados = 0;
+        (registros || []).forEach(registro => {
+            const original = String(registro && registro.observacao != null ? registro.observacao : '');
+            const limpa = limparMarcadoresLogisticaDaObservacao(original);
+            if (limpa !== original) {
+                registro.observacao = limpa;
+                registro.synced = false;
+                alterados++;
+            }
+        });
+        return alterados;
     }
 
     // Detecta pedidos já cancelados antes desta correção, cujo marcador ficou
