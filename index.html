@@ -253,6 +253,28 @@
             margin:12px 0 18px; padding:11px 13px; text-align:right;
             color:#fff; background:#17365d; border-radius:6px; font-size:.95rem; font-weight:bold;
         }
+        .individual-report-controls {
+            display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;
+            gap:8px; padding:8px 10px; margin:0 0 10px; border:1px solid #d5dee8;
+            border-radius:6px; background:#f8fafc; color:#526273; font-size:.78rem;
+        }
+        .individual-report-control-buttons { display:flex; flex-wrap:wrap; gap:6px; }
+        .individual-report-control-buttons button {
+            border:1px solid #b8c6d6; border-radius:4px; padding:6px 9px; cursor:pointer;
+            background:#fff; color:#17365d; font-size:.76rem; font-weight:bold;
+        }
+        .individual-report-control-buttons button:hover { background:#eaf0f6; }
+        details.individual-beneficiary-accordion > summary { list-style:none; cursor:pointer; }
+        details.individual-beneficiary-accordion > summary::-webkit-details-marker { display:none; }
+        details.individual-beneficiary-accordion > summary::marker { content:""; }
+        .individual-summary-meta {
+            display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;
+            gap:5px; width:100%;
+        }
+        .individual-last-date-summary { display:inline-block; padding:3px 6px; border-radius:4px; background:#f1f5f9; color:#334155; font-size:.74rem; }
+        .individual-accordion-hint { color:#0275d8; font-size:.75rem; font-weight:bold; }
+        .individual-beneficiary-content { border-top:1px solid #d7dee7; }
+        .individual-month-items { display:block; }
 
         @media print {
             @page { size: A4 portrait; margin: 11mm 10mm 13mm; }
@@ -276,6 +298,7 @@
             body.print-report-mode #tab-geral.active { display:block !important; visibility:visible !important; }
             body.print-report-mode .tab-content:not(#tab-geral) { display:none !important; }
             body.print-report-mode #reportContent { margin:0 !important; padding:0 !important; }
+            body.print-report-mode .individual-report-controls { display:none !important; }
             .container, body:not(.print-acoes-mode) .container {
                 width:100% !important; max-width:none !important; margin:0 !important;
                 padding:0 !important; border:0 !important; border-radius:0 !important;
@@ -302,15 +325,20 @@
             .individual-report-kpi span { font-size:7pt !important; }
             .individual-report-kpi strong { font-size:9pt !important; }
             .individual-report-card {
-                margin:0 0 5mm !important; border:1px solid #bdc9d6 !important;
+                display:block !important; margin:0 0 5mm !important; border:1px solid #bdc9d6 !important;
                 border-radius:4px !important; box-shadow:none !important; overflow:visible !important;
                 page-break-inside:auto !important; break-inside:auto !important;
             }
+            .individual-report-card > summary { display:flex !important; list-style:none !important; cursor:default !important; }
+            .individual-report-card > summary::-webkit-details-marker { display:none !important; }
+            .individual-report-card > summary::marker { content:"" !important; }
+            .individual-beneficiary-content { display:block !important; }
             .individual-person-header { padding:6px 8px !important; background:#eaf0f6 !important; break-after:avoid !important; page-break-after:avoid !important; }
             .individual-person-name { font-size:9.5pt !important; }
             .individual-person-status { font-size:7.2pt !important; }
-            .individual-last-date { margin:5px 8px 0 !important; padding:3px 6px !important; font-size:7pt !important; }
-            /* Na impressão, endereço ocupa um bloco compacto e o histórico usa toda a largura. */
+            .individual-summary-meta { margin-top:3px !important; }
+            .individual-last-date-summary { padding:2px 4px !important; font-size:7pt !important; }
+            /* Na impressão, o histórico de cada mês é disposto em duas colunas compactas. */
             .individual-report-grid { display:block !important; }
             .individual-report-section { display:block !important; width:100% !important; padding:6px 8px !important; border-left:0 !important; }
             .individual-report-section + .individual-report-section { border-left:0 !important; border-top:1px solid #d7dee7 !important; background:#fff !important; }
@@ -318,10 +346,17 @@
             .individual-location-row { font-size:7.3pt !important; margin-bottom:5px !important; }
             .individual-month-group { margin:0 0 3mm !important; break-inside:auto !important; page-break-inside:auto !important; }
             .individual-month-title {
-                margin:3mm 0 1.5mm !important; padding:4px 6px !important;
+                display:block !important; width:100% !important; margin:3mm 0 1.5mm !important; padding:4px 6px !important;
                 font-size:7.8pt !important; break-after:avoid !important; page-break-after:avoid !important;
             }
-            .individual-delivery-row { grid-template-columns:22mm minmax(0,1fr) !important; gap:2mm !important; padding:3px 2px !important; font-size:7.5pt !important; break-inside:avoid !important; page-break-inside:avoid !important; }
+            .individual-month-items {
+                display:grid !important; grid-template-columns:repeat(2, minmax(0, 1fr)) !important;
+                column-gap:6mm !important; row-gap:0 !important; align-items:start !important;
+            }
+            .individual-delivery-row { grid-template-columns:19mm minmax(0,1fr) !important; gap:1.5mm !important; padding:3px 2px !important; font-size:7.2pt !important; break-inside:avoid !important; page-break-inside:avoid !important; min-width:0 !important; }
+            .individual-delivery-detail { min-width:0 !important; overflow-wrap:anywhere !important; }
+            .individual-delivery-detail strong { font-size:7.1pt !important; }
+            .individual-delivery-date { font-size:7pt !important; }
             .individual-delivery-date { font-size:7.3pt !important; }
             .individual-delivery-detail small { font-size:6.7pt !important; }
             .individual-report-total { margin:4mm 0 7mm !important; padding:7px 9px !important; font-size:9pt !important; break-inside:avoid !important; page-break-inside:avoid !important; }
@@ -2618,6 +2653,13 @@ function clearFormFields() {
                     <div class="individual-report-kpi"><span>BENEFICIÁRIOS</span><strong>${totalBeneficiarios}</strong></div>
                     <div class="individual-report-kpi"><span>${isA ? 'VOLUME SOLICITADO' : 'QUANTIDADE REGISTRADA'}</span><strong>${Number(grandTotalSol.toFixed(2))}${u}</strong></div>
                     ${isA ? `<div class="individual-report-kpi"><span>VOLUME ENTREGUE</span><strong>${Number(grandTotalEmp.toFixed(2))}${u}</strong></div><div class="individual-report-kpi"><span>SALDO PENDENTE</span><strong>${Number(saldoPendente.toFixed(2))}${u}</strong></div>` : ''}
+                 </div>
+                 <div class="individual-report-controls no-print">
+                    <span>Beneficiários — detalhes recolhidos inicialmente</span>
+                    <div class="individual-report-control-buttons">
+                        <button type="button" onclick="definirLequesBeneficiarios(true)">↕️ Expandir todos</button>
+                        <button type="button" onclick="definirLequesBeneficiarios(false)">↧ Recolher todos</button>
+                    </div>
                  </div>`;
 
         listaPessoas.forEach(i => {
@@ -2681,8 +2723,8 @@ function clearFormFields() {
                 const mesLabel = x.data ? nomeMesRelatorio(x.data) : 'DATA NÃO INFORMADA';
                 const monthKey = x.data ? x.monthKey : '9999-99';
                 if (monthKey !== mesAtual) {
-                    if (mesAtual !== null) historicoHtml += `</div>`;
-                    historicoHtml += `<div class="individual-month-group"><div class="individual-month-title">${mesLabel}</div>`;
+                    if (mesAtual !== null) historicoHtml += `</div></div>`;
+                    historicoHtml += `<div class="individual-month-group"><div class="individual-month-title">${mesLabel}</div><div class="individual-month-items">`;
                     mesAtual = monthKey;
                 }
                 const infoH = (x.hI && x.hF && x.hI !== x.hF) ? `das ${x.hI} às ${x.hF}` : (x.hI ? `às ${x.hI}` : '');
@@ -2694,29 +2736,34 @@ function clearFormFields() {
                                     </div>
                                   </div>`;
             });
-            if (mesAtual !== null) historicoHtml += `</div>`;
+            if (mesAtual !== null) historicoHtml += `</div></div>`;
             if (!historicoHtml) historicoHtml = `<div class="individual-no-history">Nenhuma entrega registrada no histórico.</div>`;
 
             const ultimaDataTexto = i.ultimaData ? i.ultimaData.toLocaleString('pt-BR') : 'Não informada';
             const rotuloUltimaData = isA && i.entregasBrutas.length ? 'Última carga registrada' : 'Último registro / entrega';
 
-            h += `<article class="individual-report-card">
-                    <div class="individual-person-header">
+            h += `<details class="individual-report-card individual-beneficiary-accordion">
+                    <summary class="individual-person-header">
                         <div class="individual-person-name">👤 <strong>${i.n}</strong> <span style="font-size:.78em; color:#526273;">(RG: ${i.rg})</span></div>
                         <div class="individual-person-status">${statusTotal}</div>
+                        <div class="individual-summary-meta">
+                            <span class="individual-last-date-summary">🕒 ${rotuloUltimaData}: <strong>${ultimaDataTexto}</strong></span>
+                            <span class="individual-accordion-hint no-print">🔽 Clique para expandir</span>
+                        </div>
+                    </summary>
+                    <div class="individual-beneficiary-content">
+                        <div class="individual-report-grid">
+                            <section class="individual-report-section">
+                                <div class="individual-section-title">📍 ENDEREÇOS E QUANTIDADES</div>
+                                ${locaisHtml || '<div class="individual-no-history">Endereço não informado.</div>'}
+                            </section>
+                            <section class="individual-report-section">
+                                <div class="individual-section-title">🚛 HISTÓRICO DE ENTREGAS — MAIS RECENTES PRIMEIRO</div>
+                                ${historicoHtml}
+                            </section>
+                        </div>
                     </div>
-                    <div class="individual-last-date">🕒 ${rotuloUltimaData}: <strong>${ultimaDataTexto}</strong></div>
-                    <div class="individual-report-grid">
-                        <section class="individual-report-section">
-                            <div class="individual-section-title">📍 ENDEREÇOS E QUANTIDADES</div>
-                            ${locaisHtml || '<div class="individual-no-history">Endereço não informado.</div>'}
-                        </section>
-                        <section class="individual-report-section">
-                            <div class="individual-section-title">🚛 HISTÓRICO DE ENTREGAS — MAIS RECENTES PRIMEIRO</div>
-                            ${historicoHtml}
-                        </section>
-                    </div>
-                  </article>`;
+                  </details>`;
         });
 
         let totalFinal = `TOTAL GERAL: ${Number(grandTotalSol.toFixed(2))}${u}`;
@@ -2725,7 +2772,13 @@ function clearFormFields() {
         return h;
     }
 
-     function buildGroupedHTML(arr, tit, sel) {
+     function definirLequesBeneficiarios(expandir) {
+        document.querySelectorAll('#reportContent details.individual-beneficiary-accordion').forEach(leque => {
+            leque.open = Boolean(expandir);
+        });
+    }
+
+    function buildGroupedHTML(arr, tit, sel) {
         let isA = sel.includes('quantAgua'); let isL = sel.includes('quantLona'); let isT = sel.includes('quantTelha'); let isC = sel.includes('quantCesta'); let mt = (!isA && !isL && !isT && !isC); 
         let fF = arr; if (!mt) { fF = arr.filter(r => (isA && r.qtdAgua>0) || (isL && r.qtdLona>0) || (isT && r.qtdTelha>0) || (isC && r.qtdCesta>0)); }
         let bMap = {}; fF.forEach(r => { let b = (r.bairro||'N/I').toUpperCase(); if(!bMap[b]) bMap[b]=[]; bMap[b].push(r); }); 
