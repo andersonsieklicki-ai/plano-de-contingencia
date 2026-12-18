@@ -277,7 +277,7 @@
         .individual-month-items { display:block; }
 
         @media print {
-            @page { size: A4 portrait; margin: 11mm 10mm 13mm; }
+            @page { size: A4 portrait; margin: 15mm 10mm 14mm; }
             * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
             html, body {
                 height:auto !important; min-height:0 !important; overflow:visible !important;
@@ -332,13 +332,23 @@
             .individual-report-card > summary { display:flex !important; list-style:none !important; cursor:default !important; }
             .individual-report-card > summary::-webkit-details-marker { display:none !important; }
             .individual-report-card > summary::marker { content:"" !important; }
-            .individual-beneficiary-content { display:block !important; }
+            /* Na impressão, respeita exatamente quais beneficiários estão expandidos na tela. */
+            body.print-report-mode details.individual-beneficiary-accordion:not([open]) > .individual-beneficiary-content {
+                display:none !important;
+            }
+            body.print-report-mode details.individual-beneficiary-accordion[open] > .individual-beneficiary-content {
+                display:block !important;
+            }
+            body.print-report-mode details.individual-beneficiary-accordion:not([open]) {
+                display:block !important; break-inside:avoid !important; page-break-inside:avoid !important;
+            }
             .individual-person-header { padding:6px 8px !important; background:#eaf0f6 !important; break-after:avoid !important; page-break-after:avoid !important; }
             .individual-person-name { font-size:9.5pt !important; }
             .individual-person-status { font-size:7.2pt !important; }
             .individual-summary-meta { margin-top:3px !important; }
             .individual-last-date-summary { padding:2px 4px !important; font-size:7pt !important; }
-            /* Na impressão, o histórico de cada mês é disposto em duas colunas compactas. */
+            /* Na impressão, cada mês mantém leitura sequencial: coluna esquerda de cima para baixo,
+               depois coluna direita. CSS multicol evita a alternância linha a linha do grid anterior. */
             .individual-report-grid { display:block !important; }
             .individual-report-section { display:block !important; width:100% !important; padding:6px 8px !important; border-left:0 !important; }
             .individual-report-section + .individual-report-section { border-left:0 !important; border-top:1px solid #d7dee7 !important; background:#fff !important; }
@@ -350,14 +360,21 @@
                 font-size:7.8pt !important; break-after:avoid !important; page-break-after:avoid !important;
             }
             .individual-month-items {
-                display:grid !important; grid-template-columns:repeat(2, minmax(0, 1fr)) !important;
-                column-gap:6mm !important; row-gap:0 !important; align-items:start !important;
+                display:block !important;
+                column-count:2 !important; column-gap:6mm !important; column-fill:balance !important;
+                column-rule:1px solid #e2e8f0 !important;
+                width:100% !important; min-width:0 !important;
             }
-            .individual-delivery-row { grid-template-columns:19mm minmax(0,1fr) !important; gap:1.5mm !important; padding:3px 2px !important; font-size:7.2pt !important; break-inside:avoid !important; page-break-inside:avoid !important; min-width:0 !important; }
-            .individual-delivery-detail { min-width:0 !important; overflow-wrap:anywhere !important; }
+            .individual-delivery-row {
+                display:grid !important; grid-template-columns:22mm minmax(0,1fr) !important;
+                gap:1.5mm !important; padding:3px 2px !important; font-size:7.2pt !important;
+                min-width:0 !important; width:100% !important; box-sizing:border-box !important;
+                -webkit-column-break-inside:avoid !important; break-inside:avoid-column !important;
+                page-break-inside:avoid !important;
+            }
+            .individual-delivery-detail { min-width:0 !important; overflow-wrap:anywhere !important; word-break:normal !important; }
             .individual-delivery-detail strong { font-size:7.1pt !important; }
-            .individual-delivery-date { font-size:7pt !important; }
-            .individual-delivery-date { font-size:7.3pt !important; }
+            .individual-delivery-date { display:block !important; width:22mm !important; min-width:22mm !important; font-size:7.3pt !important; white-space:nowrap !important; overflow:visible !important; }
             .individual-delivery-detail small { font-size:6.7pt !important; }
             .individual-report-total { margin:4mm 0 7mm !important; padding:7px 9px !important; font-size:9pt !important; break-inside:avoid !important; page-break-inside:avoid !important; }
             .agent-signature { margin-top:10mm !important; padding-top:7mm !important; page-break-inside:avoid !important; break-inside:avoid !important; }
@@ -1270,15 +1287,26 @@ function verificarAcesso() {
     });
 
     function prepararImpressao() {
-        const detalhes = Array.from(document.querySelectorAll('#reportContent details'));
-        detalhes.forEach(d => {
+        // Beneficiários: não forçar abertura. A impressão deve espelhar o estado visual dos leques.
+        // 0 abertos = somente resumo de todos; 1 aberto = detalhe apenas desse; todos abertos = todos os detalhes.
+        const lequesBeneficiarios = Array.from(
+            document.querySelectorAll('#reportContent details.individual-beneficiary-accordion')
+        );
+
+        // Outros leques (ex.: relatório detalhado por bairro) mantêm o comportamento antigo:
+        // abrir durante a impressão e restaurar o estado após fechar a janela de impressão.
+        const outrosDetalhes = Array.from(
+            document.querySelectorAll('#reportContent details:not(.individual-beneficiary-accordion)')
+        );
+        outrosDetalhes.forEach(d => {
             d.dataset.printWasOpen = d.open ? '1' : '0';
             d.open = true;
         });
+
         document.body.classList.add('print-report-mode');
         const restaurarTela = () => {
             document.body.classList.remove('print-report-mode');
-            detalhes.forEach(d => {
+            outrosDetalhes.forEach(d => {
                 d.open = d.dataset.printWasOpen === '1';
                 delete d.dataset.printWasOpen;
             });
@@ -2655,7 +2683,7 @@ function clearFormFields() {
                     ${isA ? `<div class="individual-report-kpi"><span>VOLUME ENTREGUE</span><strong>${Number(grandTotalEmp.toFixed(2))}${u}</strong></div><div class="individual-report-kpi"><span>SALDO PENDENTE</span><strong>${Number(saldoPendente.toFixed(2))}${u}</strong></div>` : ''}
                  </div>
                  <div class="individual-report-controls no-print">
-                    <span>Beneficiários — detalhes recolhidos inicialmente</span>
+                    <span>Impressão acompanha os beneficiários expandidos</span>
                     <div class="individual-report-control-buttons">
                         <button type="button" onclick="definirLequesBeneficiarios(true)">↕️ Expandir todos</button>
                         <button type="button" onclick="definirLequesBeneficiarios(false)">↧ Recolher todos</button>
