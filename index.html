@@ -279,6 +279,58 @@
         .individual-month-pair-table td { width:50%; vertical-align:top; padding:0 3mm 0 0; }
         .individual-month-pair-table td + td { padding:0 0 0 3mm; border-left:1px solid #e2e8f0; }
         .individual-month-pair-table tr { break-inside:avoid; page-break-inside:avoid; }
+        /* Versão linear para celulares: o relatório não tenta encaixar a tabela A4 em 350px. */
+        .individual-month-items-mobile { display:none; }
+        .individual-month-items-desktop { display:block; width:100%; min-width:0; }
+
+        @media screen and (max-width: 767px) {
+            #reportContent { width:100%; max-width:100%; min-width:0; overflow-x:hidden; }
+            .individual-report-title { align-items:flex-start; flex-direction:column; gap:5px; padding:11px; }
+            .individual-report-meta { width:100%; text-align:left; }
+            .individual-report-overview { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:7px; }
+            .individual-report-kpi { min-width:0; padding:8px; overflow-wrap:anywhere; }
+            .individual-report-kpi strong { font-size:.95rem; }
+            .individual-report-controls { align-items:stretch; flex-direction:column; }
+            .individual-report-control-buttons { width:100%; }
+            .individual-report-control-buttons button { flex:1 1 125px; min-height:40px; }
+            .individual-report-card { width:100%; min-width:0; overflow:hidden; }
+            .individual-person-header { align-items:flex-start; flex-direction:column; gap:7px; padding:11px; }
+            .individual-person-name { width:100%; min-width:0; line-height:1.3; overflow-wrap:anywhere; }
+            .individual-person-status { width:100%; text-align:left; overflow-wrap:anywhere; }
+            .individual-summary-meta { display:flex; width:100%; flex-direction:column; align-items:flex-start; gap:6px; }
+            .individual-last-date-summary { max-width:100%; white-space:normal; overflow-wrap:anywhere; }
+            .individual-report-grid { display:flex; width:100%; min-width:0; flex-direction:column; }
+            .individual-report-section { display:block; width:100%; min-width:0; box-sizing:border-box; padding:11px; }
+            .individual-report-section + .individual-report-section {
+                border-left:0; border-top:1px solid #d7dee7; background:#fff;
+            }
+            .individual-section-title { font-size:.9rem; line-height:1.25; }
+            .individual-location-row { font-size:.88rem; overflow-wrap:anywhere; }
+            .individual-month-group { width:100%; min-width:0; margin:0 0 12px; }
+            .individual-month-title { margin:10px 0 5px; padding:7px 8px; font-size:.88rem; }
+            .individual-month-items-desktop { display:none !important; }
+            .individual-month-items-mobile { display:block !important; width:100%; min-width:0; }
+            .individual-month-items-mobile .individual-delivery-row {
+                display:grid; grid-template-columns:78px minmax(0, 1fr); gap:7px;
+                width:100%; min-width:0; box-sizing:border-box; padding:8px 3px;
+                margin:0; font-size:.84rem; line-height:1.3; border-bottom:1px solid #e5eaf0;
+            }
+            .individual-month-items-mobile .individual-delivery-date {
+                min-width:0; font-size:.78rem; white-space:nowrap; color:#334155;
+            }
+            .individual-month-items-mobile .individual-delivery-detail {
+                min-width:0; overflow-wrap:anywhere; word-break:normal;
+            }
+            .individual-month-items-mobile .individual-delivery-detail strong { overflow-wrap:anywhere; }
+            .individual-month-items-mobile .individual-delivery-detail small { font-size:.76rem; }
+            .individual-report-total { font-size:.88rem; line-height:1.4; padding:10px; overflow-wrap:anywhere; }
+        }
+        @media screen and (max-width: 360px) {
+            .individual-month-items-mobile .individual-delivery-row { grid-template-columns:72px minmax(0, 1fr); gap:5px; }
+            .individual-month-items-mobile .individual-delivery-date { font-size:.73rem; }
+            .individual-report-kpi span { font-size:.66rem; }
+            .individual-report-kpi strong { font-size:.88rem; }
+        }
 
         @media print {
             @page { size: A4 portrait; margin: 22mm 10mm 18mm; }
@@ -364,6 +416,10 @@
                 font-size:7.8pt !important; break-after:avoid !important; page-break-after:avoid !important;
             }
             .individual-month-items { display:block !important; width:100% !important; min-width:0 !important; }
+            /* Mesmo quando a impressão é iniciada no celular, usar o layout físico A4,
+               não a lista estreita da tela do telefone. */
+            .individual-month-items-mobile { display:none !important; }
+            .individual-month-items-desktop { display:block !important; width:100% !important; min-width:0 !important; }
             .individual-month-pair-table { display:table !important; width:100% !important; table-layout:fixed !important; border-collapse:collapse !important; }
             .individual-month-pair-table tbody { display:table-row-group !important; }
             .individual-month-pair-table tr { display:table-row !important; break-inside:avoid !important; page-break-inside:avoid !important; }
@@ -2785,10 +2841,14 @@ function clearFormFields() {
                     const direita = colunaDireita[idx] ? montarEntregaRelatorio(colunaDireita[idx]) : '';
                     linhasHtml += `<tr><td>${esquerda}</td><td>${direita}</td></tr>`;
                 }
+                const linhasMobileHtml = grupoMes.itens.map(montarEntregaRelatorio).join('');
                 historicoHtml += `<div class="individual-month-group">
                     <div class="individual-month-title">${grupoMes.titulo}</div>
                     <div class="individual-month-items">
-                        <table class="individual-month-pair-table"><tbody>${linhasHtml}</tbody></table>
+                        <div class="individual-month-items-mobile">${linhasMobileHtml}</div>
+                        <div class="individual-month-items-desktop">
+                            <table class="individual-month-pair-table"><tbody>${linhasHtml}</tbody></table>
+                        </div>
                     </div>
                 </div>`;
             });
