@@ -274,10 +274,14 @@
         .individual-last-date-summary { display:inline-block; padding:3px 6px; border-radius:4px; background:#f1f5f9; color:#334155; font-size:.74rem; }
         .individual-accordion-hint { color:#0275d8; font-size:.75rem; font-weight:bold; }
         .individual-beneficiary-content { border-top:1px solid #d7dee7; }
-        .individual-month-items { display:block; }
+        .individual-month-items { display:block; width:100%; }
+        .individual-month-pair-table { width:100%; border-collapse:collapse; table-layout:fixed; }
+        .individual-month-pair-table td { width:50%; vertical-align:top; padding:0 3mm 0 0; }
+        .individual-month-pair-table td + td { padding:0 0 0 3mm; border-left:1px solid #e2e8f0; }
+        .individual-month-pair-table tr { break-inside:avoid; page-break-inside:avoid; }
 
         @media print {
-            @page { size: A4 portrait; margin: 15mm 10mm 14mm; }
+            @page { size: A4 portrait; margin: 22mm 10mm 18mm; }
             * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
             html, body {
                 height:auto !important; min-height:0 !important; overflow:visible !important;
@@ -347,30 +351,29 @@
             .individual-person-status { font-size:7.2pt !important; }
             .individual-summary-meta { margin-top:3px !important; }
             .individual-last-date-summary { padding:2px 4px !important; font-size:7pt !important; }
-            /* Na impressão, cada mês mantém leitura sequencial: coluna esquerda de cima para baixo,
-               depois coluna direita. CSS multicol evita a alternância linha a linha do grid anterior. */
+            /* Histórico em duas colunas reais (não CSS multicol): cada linha é indivisível,
+               evitando que o Chrome corte a primeira data após cabeçalhos/repetição de página. */
             .individual-report-grid { display:block !important; }
             .individual-report-section { display:block !important; width:100% !important; padding:6px 8px !important; border-left:0 !important; }
             .individual-report-section + .individual-report-section { border-left:0 !important; border-top:1px solid #d7dee7 !important; background:#fff !important; }
-            .individual-section-title { font-size:7.8pt !important; margin-bottom:5px !important; }
+            .individual-section-title { font-size:7.8pt !important; margin-bottom:5px !important; break-after:avoid !important; page-break-after:avoid !important; }
             .individual-location-row { font-size:7.3pt !important; margin-bottom:5px !important; }
-            .individual-month-group { margin:0 0 3mm !important; break-inside:auto !important; page-break-inside:auto !important; }
+            .individual-month-group { margin:0 0 4mm !important; display:block !important; break-inside:auto !important; page-break-inside:auto !important; }
             .individual-month-title {
                 display:block !important; width:100% !important; margin:3mm 0 1.5mm !important; padding:4px 6px !important;
                 font-size:7.8pt !important; break-after:avoid !important; page-break-after:avoid !important;
             }
-            .individual-month-items {
-                display:block !important;
-                column-count:2 !important; column-gap:6mm !important; column-fill:balance !important;
-                column-rule:1px solid #e2e8f0 !important;
-                width:100% !important; min-width:0 !important;
-            }
+            .individual-month-items { display:block !important; width:100% !important; min-width:0 !important; }
+            .individual-month-pair-table { display:table !important; width:100% !important; table-layout:fixed !important; border-collapse:collapse !important; }
+            .individual-month-pair-table tbody { display:table-row-group !important; }
+            .individual-month-pair-table tr { display:table-row !important; break-inside:avoid !important; page-break-inside:avoid !important; }
+            .individual-month-pair-table td { display:table-cell !important; width:50% !important; vertical-align:top !important; padding:0 3mm 0 0 !important; }
+            .individual-month-pair-table td + td { padding:0 0 0 3mm !important; border-left:1px solid #e2e8f0 !important; }
             .individual-delivery-row {
                 display:grid !important; grid-template-columns:22mm minmax(0,1fr) !important;
-                gap:1.5mm !important; padding:3px 2px !important; font-size:7.2pt !important;
+                gap:1.5mm !important; padding:3px 2px !important; margin:0 !important; font-size:7.2pt !important;
                 min-width:0 !important; width:100% !important; box-sizing:border-box !important;
-                -webkit-column-break-inside:avoid !important; break-inside:avoid-column !important;
-                page-break-inside:avoid !important;
+                break-inside:avoid !important; page-break-inside:avoid !important;
             }
             .individual-delivery-detail { min-width:0 !important; overflow-wrap:anywhere !important; word-break:normal !important; }
             .individual-delivery-detail strong { font-size:7.1pt !important; }
@@ -380,7 +383,7 @@
             .agent-signature { margin-top:10mm !important; padding-top:7mm !important; page-break-inside:avoid !important; break-inside:avoid !important; }
             .agent-signature p { font-size:8.5pt !important; }
             .agent-signature .line { margin-bottom:3px !important; }
-            .print-footer-fixed { display:flex !important; position:fixed; bottom:-7mm; left:0; width:100%; justify-content:flex-end; font-size:6.5pt !important; color:#7b8794 !important; padding:1mm 2mm !important; background:#fff !important; z-index:1000; }
+            .print-footer-fixed { display:flex !important; position:fixed; bottom:1mm; left:0; width:100%; justify-content:flex-end; font-size:6.5pt !important; color:#7b8794 !important; padding:1mm 2mm !important; background:#fff !important; z-index:1000; }
         }
 
 		/* ... outros estilos que você já tem acima ... */
@@ -2746,25 +2749,49 @@ function clearFormFields() {
                 return tb - ta || b.hF.localeCompare(a.hF);
             });
             let historicoHtml = '';
-            let mesAtual = null;
+            // Agrupa por mês sem alterar a ordenação: os registros mais recentes ficam primeiro.
+            // A primeira metade ocupa a coluna esquerda; os registros seguintes continuam na direita.
+            const gruposPorMes = new Map();
             listaEntregas.forEach(x => {
-                const mesLabel = x.data ? nomeMesRelatorio(x.data) : 'DATA NÃO INFORMADA';
                 const monthKey = x.data ? x.monthKey : '9999-99';
-                if (monthKey !== mesAtual) {
-                    if (mesAtual !== null) historicoHtml += `</div></div>`;
-                    historicoHtml += `<div class="individual-month-group"><div class="individual-month-title">${mesLabel}</div><div class="individual-month-items">`;
-                    mesAtual = monthKey;
+                if (!gruposPorMes.has(monthKey)) {
+                    gruposPorMes.set(monthKey, {
+                        titulo: x.data ? nomeMesRelatorio(x.data) : 'DATA NÃO INFORMADA',
+                        itens: []
+                    });
                 }
+                gruposPorMes.get(monthKey).itens.push(x);
+            });
+
+            function montarEntregaRelatorio(x) {
                 const infoH = (x.hI && x.hF && x.hI !== x.hF) ? `das ${x.hI} às ${x.hF}` : (x.hI ? `às ${x.hI}` : '');
                 const infoV = x.viagens > 1 ? `${x.viagens} viagens` : '1 lançamento';
-                historicoHtml += `<div class="individual-delivery-row">
-                                    <div class="individual-delivery-date">${x.dataTexto}</div>
-                                    <div class="individual-delivery-detail"><strong>${Number(x.totalQtd.toFixed(2))}${u}</strong> por <strong>${x.agente}</strong>
-                                      <small>${infoV}${infoH ? ` · ${infoH}` : ''}</small>
-                                    </div>
-                                  </div>`;
+                return `<div class="individual-delivery-row">
+                            <div class="individual-delivery-date">${x.dataTexto}</div>
+                            <div class="individual-delivery-detail"><strong>${Number(x.totalQtd.toFixed(2))}${u}</strong> por <strong>${x.agente}</strong>
+                              <small>${infoV}${infoH ? ` · ${infoH}` : ''}</small>
+                            </div>
+                        </div>`;
+            }
+
+            gruposPorMes.forEach(grupoMes => {
+                const corte = Math.ceil(grupoMes.itens.length / 2);
+                const colunaEsquerda = grupoMes.itens.slice(0, corte);
+                const colunaDireita = grupoMes.itens.slice(corte);
+                const totalLinhas = Math.max(colunaEsquerda.length, colunaDireita.length);
+                let linhasHtml = '';
+                for (let idx = 0; idx < totalLinhas; idx++) {
+                    const esquerda = colunaEsquerda[idx] ? montarEntregaRelatorio(colunaEsquerda[idx]) : '';
+                    const direita = colunaDireita[idx] ? montarEntregaRelatorio(colunaDireita[idx]) : '';
+                    linhasHtml += `<tr><td>${esquerda}</td><td>${direita}</td></tr>`;
+                }
+                historicoHtml += `<div class="individual-month-group">
+                    <div class="individual-month-title">${grupoMes.titulo}</div>
+                    <div class="individual-month-items">
+                        <table class="individual-month-pair-table"><tbody>${linhasHtml}</tbody></table>
+                    </div>
+                </div>`;
             });
-            if (mesAtual !== null) historicoHtml += `</div></div>`;
             if (!historicoHtml) historicoHtml = `<div class="individual-no-history">Nenhuma entrega registrada no histórico.</div>`;
 
             const ultimaDataTexto = i.ultimaData ? i.ultimaData.toLocaleString('pt-BR') : 'Não informada';
