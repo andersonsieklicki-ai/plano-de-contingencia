@@ -195,24 +195,142 @@
             .report-table { font-size: 1rem; } .cloud-panel { padding: 10px 15px; font-size: 1.1rem; } .report-toggle { font-size: 1rem; padding: 12px; }
         }
 
-        @media print {
-            @page { margin: 5mm; } 
-            html, body { height: auto !important; overflow: visible !important; font-size: 9px !important; line-height: 1 !important; padding: 0; margin: 0; background: white; -webkit-print-color-adjust: exact; }
-            body:not(.print-acoes-mode) .container { border: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; max-width: 100% !important; padding-bottom: 30px !important; overflow: visible !important; position: static !important; }
-            .container::before, .no-print, .modal, .app-footer { display: none !important; }
-            .form-header { margin-top: 0; padding-bottom: 2px !important; margin-bottom: 5px !important; border-bottom: 1px solid #000; }
-            .logo { width: 35px !important; } .title-container h1 { font-size: 11px !important; margin: 0 !important; } .title-container h2 { font-size: 9px !important; margin: 0 !important; }
-            .tab-content { display: none; } .tab-content.active { display: block; }
-            .report-summary { padding: 4px !important; font-size: 11px !important; margin-bottom: 5px !important; border: 1px solid #000; }
-            .bairro-section { page-break-inside: avoid; margin-bottom: 5px !important; }
-            .bairro-header { background: #eee !important; border: 1px solid #000 !important; padding: 3px 6px !important; margin-bottom: 3px !important; color: #000 !important; font-size: 10px !important; }
-            .report-table { font-size: 8.5px !important; line-height: 1 !important; border: 1px solid #000; width: 100%;}
-            .report-table th { background-color: #ddd !important; color: #000 !important; padding: 2px !important; font-size: 8.5px !important; border: 1px solid #000;}
-            .report-table td { padding: 2px 3px !important; border: 1px solid #000;} .report-table tr { page-break-inside: avoid; }
-            .agent-signature { margin-top: 25px !important; padding-bottom: 15px !important; page-break-inside: avoid; }
-            .agent-signature p { font-size: 9px !important; } .agent-signature .line { margin-bottom: 2px !important; }
-            .print-footer-fixed { display: flex !important; position: fixed; bottom: 0; left: 0; width: 100%; justify-content: flex-end; font-size: 7px !important; color: #999; padding: 2px 10px !important; background-color: white; z-index: 1000; }
+        /* Relatórios individuais: estrutura editorial para tela e impressão */
+        .individual-report-title {
+            display:flex; justify-content:space-between; align-items:flex-end; gap:12px;
+            flex-wrap:wrap; padding:12px 14px; margin:12px 0 10px;
+            color:#17365d; background:#eef4fa; border:1px solid #c8d6e5;
+            border-left:5px solid var(--primary-color); border-radius:6px;
         }
+        .individual-report-title strong { font-size:1.05rem; }
+        .individual-report-meta { font-size:.78rem; color:#526273; text-align:right; }
+        .individual-report-overview {
+            display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px;
+        }
+        .individual-report-kpi {
+            flex:1 1 150px; min-width:0; padding:9px 11px; border:1px solid #d7dee7;
+            border-radius:6px; background:#fff; color:#243447;
+        }
+        .individual-report-kpi span { display:block; color:#64748b; font-size:.72rem; margin-bottom:3px; }
+        .individual-report-kpi strong { font-size:1rem; color:#17365d; }
+        .individual-report-card {
+            background:#fff; border:1px solid #cbd5e1; border-radius:7px;
+            margin:0 0 12px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,.04);
+        }
+        .individual-person-header {
+            display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;
+            gap:8px; padding:10px 12px; background:#eaf0f6; border-bottom:1px solid #cbd5e1;
+        }
+        .individual-person-name { color:#17365d; font-size:1rem; }
+        .individual-person-status { font-size:.78rem; color:#334155; text-align:right; }
+        .individual-last-date {
+            display:inline-block; margin:8px 12px 0; padding:4px 8px; border-radius:4px;
+            background:#f1f5f9; color:#334155; font-size:.75rem; border:1px solid #dbe3ec;
+        }
+        .individual-report-grid { display:grid; grid-template-columns:minmax(220px, .85fr) minmax(0, 1.5fr); gap:0; }
+        .individual-report-section { padding:10px 12px; min-width:0; }
+        .individual-report-section + .individual-report-section { border-left:1px solid #e2e8f0; background:#fbfcfe; }
+        .individual-section-title {
+            font-size:.82rem; font-weight:bold; color:#17365d; padding-bottom:5px;
+            margin-bottom:7px; border-bottom:1px solid #d7dee7;
+        }
+        .individual-location-row { font-size:.8rem; line-height:1.4; margin-bottom:7px; padding-left:7px; border-left:3px solid #cbd5e1; }
+        .individual-month-group { margin:0 0 10px; }
+        .individual-month-title {
+            padding:6px 8px; margin:9px 0 5px; background:#e8eef5; color:#17365d;
+            border-left:4px solid #315b84; border-bottom:1px solid #cbd5e1;
+            font-size:.78rem; font-weight:800; letter-spacing:.35px;
+        }
+        .individual-delivery-row {
+            display:grid; grid-template-columns:78px minmax(0,1fr); gap:7px;
+            padding:5px 4px; border-bottom:1px solid #edf1f5; font-size:.78rem; line-height:1.3;
+        }
+        .individual-delivery-date { color:#334155; font-weight:bold; white-space:nowrap; }
+        .individual-delivery-detail strong { color:#17365d; }
+        .individual-delivery-detail small { color:#64748b; display:block; margin-top:2px; }
+        .individual-no-history { color:#64748b; font-size:.8rem; padding:6px 2px; }
+        .individual-report-total {
+            margin:12px 0 18px; padding:11px 13px; text-align:right;
+            color:#fff; background:#17365d; border-radius:6px; font-size:.95rem; font-weight:bold;
+        }
+
+        @media print {
+            @page { size: A4 portrait; margin: 11mm 10mm 13mm; }
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            html, body {
+                height:auto !important; min-height:0 !important; overflow:visible !important;
+                margin:0 !important; padding:0 !important; background:#fff !important;
+                color:#17212b !important; font-family:Arial, sans-serif !important;
+                font-size:9.2pt !important; line-height:1.28 !important;
+            }
+            body.print-report-mode #formSection,
+            body.print-report-mode .no-print,
+            body.print-report-mode .modal,
+            body.print-report-mode .app-footer { display:none !important; }
+            body.print-report-mode #reportSection {
+                display:block !important; visibility:visible !important; width:100% !important;
+                max-width:none !important; margin:0 !important; padding:0 !important;
+                border:0 !important; box-shadow:none !important; overflow:visible !important;
+            }
+            body.print-report-mode #tab-geral,
+            body.print-report-mode #tab-geral.active { display:block !important; visibility:visible !important; }
+            body.print-report-mode .tab-content:not(#tab-geral) { display:none !important; }
+            body.print-report-mode #reportContent { margin:0 !important; padding:0 !important; }
+            .container, body:not(.print-acoes-mode) .container {
+                width:100% !important; max-width:none !important; margin:0 !important;
+                padding:0 !important; border:0 !important; border-radius:0 !important;
+                box-shadow:none !important; overflow:visible !important; position:static !important;
+            }
+            .container::before { display:none !important; }
+            .form-header {
+                margin:0 0 8mm !important; padding:0 0 3mm !important;
+                border-bottom:1.5pt solid #17365d !important; page-break-after:avoid !important;
+            }
+            .logo { width:31px !important; }
+            .title-container h1 { font-size:13pt !important; margin:0 !important; color:#17365d !important; }
+            .title-container h2 { font-size:9pt !important; margin:1px 0 0 !important; color:#8b2635 !important; }
+            .report-summary { padding:5px 7px !important; font-size:10pt !important; margin:0 0 5mm !important; border:1px solid #cbd5e1 !important; background:#eef4fa !important; }
+            .report-table { font-size:8.2pt !important; line-height:1.2 !important; border:1px solid #cbd5e1 !important; width:100% !important; }
+            .report-table th { background:#e8eef5 !important; color:#17365d !important; padding:4px 5px !important; font-size:8.2pt !important; border:1px solid #cbd5e1 !important; }
+            .report-table td { padding:4px 5px !important; border:1px solid #d7dee7 !important; }
+            .report-table tr { page-break-inside:avoid !important; break-inside:avoid !important; }
+            .individual-report-title { margin:0 0 4mm !important; padding:7px 9px !important; background:#eef4fa !important; }
+            .individual-report-title strong { font-size:11pt !important; }
+            .individual-report-meta { font-size:7.5pt !important; }
+            .individual-report-overview { gap:2.5mm !important; margin:0 0 4mm !important; }
+            .individual-report-kpi { flex:1 1 30% !important; padding:6px 7px !important; }
+            .individual-report-kpi span { font-size:7pt !important; }
+            .individual-report-kpi strong { font-size:9pt !important; }
+            .individual-report-card {
+                margin:0 0 5mm !important; border:1px solid #bdc9d6 !important;
+                border-radius:4px !important; box-shadow:none !important; overflow:visible !important;
+                page-break-inside:auto !important; break-inside:auto !important;
+            }
+            .individual-person-header { padding:6px 8px !important; background:#eaf0f6 !important; break-after:avoid !important; page-break-after:avoid !important; }
+            .individual-person-name { font-size:9.5pt !important; }
+            .individual-person-status { font-size:7.2pt !important; }
+            .individual-last-date { margin:5px 8px 0 !important; padding:3px 6px !important; font-size:7pt !important; }
+            /* Na impressão, endereço ocupa um bloco compacto e o histórico usa toda a largura. */
+            .individual-report-grid { display:block !important; }
+            .individual-report-section { display:block !important; width:100% !important; padding:6px 8px !important; border-left:0 !important; }
+            .individual-report-section + .individual-report-section { border-left:0 !important; border-top:1px solid #d7dee7 !important; background:#fff !important; }
+            .individual-section-title { font-size:7.8pt !important; margin-bottom:5px !important; }
+            .individual-location-row { font-size:7.3pt !important; margin-bottom:5px !important; }
+            .individual-month-group { margin:0 0 3mm !important; break-inside:auto !important; page-break-inside:auto !important; }
+            .individual-month-title {
+                margin:3mm 0 1.5mm !important; padding:4px 6px !important;
+                font-size:7.8pt !important; break-after:avoid !important; page-break-after:avoid !important;
+            }
+            .individual-delivery-row { grid-template-columns:22mm minmax(0,1fr) !important; gap:2mm !important; padding:3px 2px !important; font-size:7.5pt !important; break-inside:avoid !important; page-break-inside:avoid !important; }
+            .individual-delivery-date { font-size:7.3pt !important; }
+            .individual-delivery-detail small { font-size:6.7pt !important; }
+            .individual-report-total { margin:4mm 0 7mm !important; padding:7px 9px !important; font-size:9pt !important; break-inside:avoid !important; page-break-inside:avoid !important; }
+            .agent-signature { margin-top:10mm !important; padding-top:7mm !important; page-break-inside:avoid !important; break-inside:avoid !important; }
+            .agent-signature p { font-size:8.5pt !important; }
+            .agent-signature .line { margin-bottom:3px !important; }
+            .print-footer-fixed { display:flex !important; position:fixed; bottom:-7mm; left:0; width:100%; justify-content:flex-end; font-size:6.5pt !important; color:#7b8794 !important; padding:1mm 2mm !important; background:#fff !important; z-index:1000; }
+        }
+
 		/* ... outros estilos que você já tem acima ... */
 
         /* BLOQUEIO VISUAL: Impede a seleção de texto e imagens */
@@ -1116,7 +1234,24 @@ function verificarAcesso() {
         let el = document.getElementById(id); if(el) el.addEventListener('blur', function() { this.value = formatarNomeProprio(this.value); });
     });
 
-    function prepararImpressao() { setTimeout(function() { window.print(); }, 300); }
+    function prepararImpressao() {
+        const detalhes = Array.from(document.querySelectorAll('#reportContent details'));
+        detalhes.forEach(d => {
+            d.dataset.printWasOpen = d.open ? '1' : '0';
+            d.open = true;
+        });
+        document.body.classList.add('print-report-mode');
+        const restaurarTela = () => {
+            document.body.classList.remove('print-report-mode');
+            detalhes.forEach(d => {
+                d.open = d.dataset.printWasOpen === '1';
+                delete d.dataset.printWasOpen;
+            });
+            window.removeEventListener('afterprint', restaurarTela);
+        };
+        window.addEventListener('afterprint', restaurarTela);
+        setTimeout(() => window.print(), 450);
+    }
     function togglePrintPhotos() { document.body.classList.toggle('print-photos', document.getElementById('chkPrintPhotos').checked); }
 
   // ==========================================
@@ -2347,151 +2482,247 @@ function clearFormFields() {
         return h + `</tbody></table>`;
     }
 
- function buildIndividualHTML(arr, tipo) {
-        let isA = tipo === 'quantAgua'; let isL = tipo === 'quantLona'; let isT = tipo === 'quantTelha'; let isC = tipo === 'quantCesta'; 
-        let u = isA ? 'm³' : (isL ? 'm²' : ' un'); 
-        let nomeMat = isA ? 'Água 💧' : (isT ? 'Telhas 🏠' : (isC ? 'Cestas Básicas 📦' : 'Lonas ⛺'));
-        let filt = arr.filter(r => isA ? r.qtdAgua>0 : (isL ? r.qtdLona>0 : (isT ? r.qtdTelha>0 : r.qtdCesta>0))); 
-        let p = {}; let grandTotalSol = 0; let grandTotalEmp = 0;
-        
-        let hasFullView = (currentUserNivel === 'admin' || currentUserNivel === 'supervisor' || currentUserNivel === 'agente');
+    function parseDataRelatorio(valor) {
+        if (!valor) return null;
+        if (valor instanceof Date) return isNaN(valor.getTime()) ? null : valor;
+        const texto = String(valor).trim();
+        let m = texto.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[,\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+        if (m) {
+            const d = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]), Number(m[4] || 0), Number(m[5] || 0), Number(m[6] || 0));
+            return isNaN(d.getTime()) ? null : d;
+        }
+        m = texto.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T\s](\d{2}):(\d{2})(?::(\d{2}))?)?/);
+        if (m) {
+            const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4] || 0), Number(m[5] || 0), Number(m[6] || 0));
+            return isNaN(d.getTime()) ? null : d;
+        }
+        const tentativa = new Date(texto);
+        return isNaN(tentativa.getTime()) ? null : tentativa;
+    }
 
-        filt.forEach(r => { 
-            let priv = (hasFullView || r.emailCriador === currentUserEmail);
-            let k = `${r.nome.toUpperCase()}_${priv ? (r.rg||'N/I') : '***'}`; 
-            if(!p[k]) p[k] = {n:r.nome, rg:(priv ? r.rg||'N/I' : '***'), locais: {}, t:0, em:r.emailCriador, tel:(priv ? r.telefone : '***'), ae:0, entregasBrutas: []}; 
-            
-            let endArr = []; 
-            if(priv) {
-                if(r.bairro) endArr.push(r.bairro); if(r.rua) endArr.push(`${r.rua}, ${r.numero||'S/N'}`); if(r.localizacaoAgua) endArr.push(r.localizacaoAgua);
-            } else {
-                if(r.bairro) endArr.push(r.bairro); if(r.rua || r.localizacaoAgua) endArr.push('***');
+    function dataRelatorioFormatada(valor) {
+        const d = valor instanceof Date ? valor : parseDataRelatorio(valor);
+        return d ? d.toLocaleDateString('pt-BR') : (valor ? String(valor).split(',')[0] : 'Sem data');
+    }
+
+    function nomeMesRelatorio(data) {
+        const meses = ['JANEIRO', 'FEVEREIRO', 'MARÇO', 'ABRIL', 'MAIO', 'JUNHO', 'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO'];
+        return `${meses[data.getMonth()]} / ${data.getFullYear()}`;
+    }
+
+    function buildIndividualHTML(arr, tipo) {
+        const isA = tipo === 'quantAgua';
+        const isL = tipo === 'quantLona';
+        const isT = tipo === 'quantTelha';
+        const isC = tipo === 'quantCesta';
+        const u = isA ? 'm³' : (isL ? 'm²' : ' un');
+        const nomeMat = isA ? 'Água Potável' : (isT ? 'Telhas' : (isC ? 'Cestas Básicas' : 'Lonas'));
+        const filt = arr.filter(r => isA ? Number(r.qtdAgua) > 0 : (isL ? Number(r.qtdLona) > 0 : (isT ? Number(r.qtdTelha) > 0 : Number(r.qtdCesta) > 0)));
+        const p = {};
+        let grandTotalSol = 0;
+        let grandTotalEmp = 0;
+        const hasFullView = (currentUserNivel === 'admin' || currentUserNivel === 'supervisor' || currentUserNivel === 'agente');
+
+        filt.forEach(r => {
+            const priv = (hasFullView || r.emailCriador === currentUserEmail);
+            const k = `${(r.nome || '').toUpperCase()}_${priv ? (r.rg || 'N/I') : '***'}`;
+            if (!p[k]) p[k] = {
+                n: r.nome || 'Beneficiário não identificado', rg: (priv ? (r.rg || 'N/I') : '***'),
+                locais: {}, t: 0, em: r.emailCriador, tel: (priv ? r.telefone : '***'),
+                ae: 0, entregasBrutas: [], ultimaDataMs: 0, ultimaData: null, registros: 0
+            };
+            const pessoa = p[k];
+            pessoa.registros++;
+
+            const dataRegistro = parseDataRelatorio(r.dataHoraFormatada) || parseDataRelatorio(r.dataISO);
+            if (dataRegistro && dataRegistro.getTime() > pessoa.ultimaDataMs) {
+                pessoa.ultimaDataMs = dataRegistro.getTime();
+                pessoa.ultimaData = dataRegistro;
             }
-            let nomeLocal = endArr.length > 0 ? endArr.join(' - ') : 'Local Não Informado';
 
-            if(!p[k].locais[nomeLocal]) p[k].locais[nomeLocal] = { t: 0, ae: 0 };
-            let v = isA ? r.qtdAgua : (isL ? r.qtdLona : (isT ? r.qtdTelha : r.qtdCesta)); 
-            p[k].t += v; p[k].locais[nomeLocal].t += v; grandTotalSol += v;
-            
-            if(isA) { 
-                p[k].ae += (r.qtdAguaEntregue||0); p[k].locais[nomeLocal].ae += (r.qtdAguaEntregue||0); grandTotalEmp += (r.qtdAguaEntregue||0);
-                if (r.entregasAgua && r.entregasAgua.length > 0) p[k].entregasBrutas.push(...r.entregasAgua);
+            const endArr = [];
+            if (priv) {
+                if (r.bairro) endArr.push(r.bairro);
+                if (r.rua) endArr.push(`${r.rua}, ${r.numero || 'S/N'}`);
+                if (r.localizacaoAgua) endArr.push(r.localizacaoAgua);
             } else {
-                let dtEnt = r.dataHoraFormatada; let agEnt = r.agente || r.emailCriador || "Agente";
-                if (isT && r.telhaRequerEntrega) { if (r.telhaEntregue) { dtEnt = r.dataBaixaTelha || r.dataHoraFormatada; agEnt = r.agenteBaixaTelha || agEnt; p[k].entregasBrutas.push({ data: dtEnt, agente: agEnt, qtd: v }); } } 
-                else { p[k].entregasBrutas.push({ data: dtEnt, agente: agEnt, qtd: v }); }
+                if (r.bairro) endArr.push(r.bairro);
+                if (r.rua || r.localizacaoAgua) endArr.push('***');
+            }
+            const nomeLocal = endArr.length > 0 ? endArr.join(' - ') : 'Local não informado';
+            if (!pessoa.locais[nomeLocal]) pessoa.locais[nomeLocal] = { t: 0, ae: 0 };
+
+            const v = Number(isA ? r.qtdAgua : (isL ? r.qtdLona : (isT ? r.qtdTelha : r.qtdCesta))) || 0;
+            pessoa.t += v;
+            pessoa.locais[nomeLocal].t += v;
+            grandTotalSol += v;
+
+            if (isA) {
+                const entregue = Number(r.qtdAguaEntregue) || 0;
+                pessoa.ae += entregue;
+                pessoa.locais[nomeLocal].ae += entregue;
+                grandTotalEmp += entregue;
+                if (Array.isArray(r.entregasAgua) && r.entregasAgua.length) {
+                    pessoa.entregasBrutas.push(...r.entregasAgua);
+                }
+            } else {
+                let dtEnt = r.dataHoraFormatada || r.dataISO || '';
+                let agEnt = r.agente || r.emailCriador || 'Agente';
+                let dataBaixa = null;
+                if (isT && r.telhaRequerEntrega) {
+                    if (r.telhaEntregue) {
+                        dtEnt = r.dataBaixaTelha || dtEnt;
+                        agEnt = r.agenteBaixaTelha || agEnt;
+                        dataBaixa = parseDataRelatorio(dtEnt);
+                        pessoa.entregasBrutas.push({ data: dtEnt, agente: agEnt, qtd: v });
+                    }
+                } else if (isC && r.cestaEntregue) {
+                    dtEnt = r.dataBaixaCesta || dtEnt;
+                    agEnt = r.agenteBaixaCesta || agEnt;
+                    dataBaixa = parseDataRelatorio(dtEnt);
+                    pessoa.entregasBrutas.push({ data: dtEnt, agente: agEnt, qtd: v });
+                } else {
+                    pessoa.entregasBrutas.push({ data: dtEnt, agente: agEnt, qtd: v });
+                    dataBaixa = parseDataRelatorio(dtEnt);
+                }
+                if (dataBaixa && dataBaixa.getTime() > pessoa.ultimaDataMs) {
+                    pessoa.ultimaDataMs = dataBaixa.getTime();
+                    pessoa.ultimaData = dataBaixa;
+                }
+            }
+
+            if (isA && Array.isArray(r.entregasAgua)) {
+                r.entregasAgua.forEach(e => {
+                    const dt = parseDataRelatorio(e.data);
+                    if (dt && dt.getTime() > pessoa.ultimaDataMs) {
+                        pessoa.ultimaDataMs = dt.getTime();
+                        pessoa.ultimaData = dt;
+                    }
+                });
             }
         });
-        
-        // MÁGICA: Adicionamos o botão "Abrir/Fechar Todos"
-        let h = `<div class="report-summary" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-                    <strong>Relatório Individual: ${nomeMat}</strong>
-                    <button class="btn-small no-print" onclick="document.querySelectorAll('.indiv-leque').forEach(d => d.open = !d.open)" style="background:#6c757d; color:white; border:none; padding:5px 10px; border-radius:3px; cursor:pointer;">↕️ Abrir/Fechar Todos</button>
-                 </div><table class="report-table" style="border-collapse: collapse; width:100%;"><tbody>`;
-        
-        Object.values(p).sort((a, b) => b.t - a.t).forEach(i => { 
+
+        const listaPessoas = Object.values(p).sort((a, b) => {
+            if (b.ultimaDataMs !== a.ultimaDataMs) return b.ultimaDataMs - a.ultimaDataMs;
+            return b.t - a.t;
+        });
+
+        const dataEmissao = new Date().toLocaleString('pt-BR');
+        const totalBeneficiarios = listaPessoas.length;
+        const saldoPendente = Math.max(0, grandTotalSol - grandTotalEmp);
+        let h = `<div class="individual-report-title">
+                    <strong>RELATÓRIO DE DISTRIBUIÇÃO — ${nomeMat.toUpperCase()}</strong>
+                    <div class="individual-report-meta">Defesa Civil — Capanema/PR<br>Emitido em ${dataEmissao}</div>
+                 </div>
+                 <div class="individual-report-overview">
+                    <div class="individual-report-kpi"><span>BENEFICIÁRIOS</span><strong>${totalBeneficiarios}</strong></div>
+                    <div class="individual-report-kpi"><span>${isA ? 'VOLUME SOLICITADO' : 'QUANTIDADE REGISTRADA'}</span><strong>${Number(grandTotalSol.toFixed(2))}${u}</strong></div>
+                    ${isA ? `<div class="individual-report-kpi"><span>VOLUME ENTREGUE</span><strong>${Number(grandTotalEmp.toFixed(2))}${u}</strong></div><div class="individual-report-kpi"><span>SALDO PENDENTE</span><strong>${Number(saldoPendente.toFixed(2))}${u}</strong></div>` : ''}
+                 </div>`;
+
+        listaPessoas.forEach(i => {
             let locaisHtml = '';
-          Object.keys(i.locais).forEach(loc => {
-                let locSol = i.locais[loc].t; 
-                let locEmp = i.locais[loc].ae;
-                
-                // --- CORREÇÃO: IDENTIFICA LINK E GERA BOTÃO ---
+            Object.keys(i.locais).forEach(loc => {
+                const locSol = i.locais[loc].t;
+                const locEmp = i.locais[loc].ae;
                 let visualLoc = loc;
                 if (loc && loc.includes('http')) {
                     const urlMatch = loc.match(/https?:\/\/[^\s]+/);
-                    if (urlMatch) {
-                        const url = urlMatch[0];
-                        visualLoc = `<a href="${url}" target="_blank" style="text-decoration:none; display:inline-flex; align-items:center; gap:5px; background:#4285F4; color:white; padding:2px 8px; border-radius:4px; font-size:0.8rem; font-weight:bold;">
-                                        📍 Abrir Localização
-                                     </a>`;
-                    }
+                    if (urlMatch) visualLoc = `<a href="${urlMatch[0]}" target="_blank" style="text-decoration:none; color:#245b91; font-weight:bold;">Abrir localização</a>`;
                 }
+                locaisHtml += `<div class="individual-location-row">📍 ${visualLoc}<br><strong>${Number(locSol.toFixed(2))}${u}</strong>`;
+                if (isA) locaisHtml += ` <span style="color:#218838; font-weight:bold;">(Entregue: ${Number(locEmp.toFixed(2))}${u})</span>`;
+                locaisHtml += `</div>`;
+            });
 
-                if(isA) { 
-                    locaisHtml += `<div style="margin-bottom:8px; font-size:0.85rem; color:#333; border-left: 3px solid #eee; padding-left: 5px;">
-                                    📍 ${visualLoc}:<br>
-                                    <strong>${Number(locSol.toFixed(2))}${u}</strong> 
-                                    <span style="color:white; background:green; padding:1px 3px; border-radius:3px; font-size:0.75rem;">(Entregue: ${Number(locEmp.toFixed(2))}${u})</span>
-                                   </div>`; 
-                } else { 
-                    locaisHtml += `<div style="margin-bottom:8px; font-size:0.85rem; color:#333;">📍 ${visualLoc}: <strong>${Number(locSol.toFixed(2))}${u}</strong></div>`; 
+            let statusTotal = `Total registrado: <strong>${Number(i.t.toFixed(2))}${u}</strong>`;
+            if (isA) {
+                statusTotal = `Solicitado: <strong>${Number(i.t.toFixed(2))}${u}</strong> &nbsp;|&nbsp; Entregue: <strong>${Number(i.ae.toFixed(2))}${u}</strong>`;
+                if (i.t > i.ae) statusTotal += ` &nbsp;|&nbsp; Falta: <strong>${Number((i.t - i.ae).toFixed(2))}${u}</strong>`;
+            }
+
+            // Consolida as viagens do mesmo dia e agente, e ordena da mais recente para a mais antiga.
+            const grupos = {};
+            i.entregasBrutas.forEach(e => {
+                const dt = parseDataRelatorio(e.data);
+                const diaKey = dt ? `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}` : `sem-data-${String(e.data || 'S/D').slice(0,10)}`;
+                const horaMatch = String(e.data || '').match(/(\d{2}):(\d{2})/);
+                const hora = horaMatch ? `${horaMatch[1]}:${horaMatch[2]}` : (dt ? `${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')}` : '');
+                const emailAg = String(e.agente || '').toLowerCase().trim();
+                const mapa = window.mapaUsuarios || {};
+                let nomeCompleto = mapa[emailAg];
+                if (!nomeCompleto && emailAg) {
+                    const prefixo = emailAg.split('@')[0];
+                    const chaveEncontrada = Object.keys(mapa).find(key => key.split('@')[0] === prefixo || key === prefixo);
+                    if (chaveEncontrada) nomeCompleto = mapa[chaveEncontrada];
+                }
+                const agL = nomeCompleto || (e.agente ? String(e.agente).split('@')[0] : 'Agente');
+                const chave = `${diaKey}_${agL.toLowerCase()}`;
+                if (!grupos[chave]) grupos[chave] = {
+                    data: dt, dataTexto: dt ? dt.toLocaleDateString('pt-BR') : (e.data ? String(e.data).split(',')[0] : 'Sem data'),
+                    agente: agL, totalQtd: 0, viagens: 0, hI: hora, hF: hora, monthKey: dt ? `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}` : '9999-99'
+                };
+                grupos[chave].totalQtd += Number(e.qtd) || 0;
+                grupos[chave].viagens++;
+                if (hora) {
+                    if (!grupos[chave].hI || hora < grupos[chave].hI) grupos[chave].hI = hora;
+                    if (!grupos[chave].hF || hora > grupos[chave].hF) grupos[chave].hF = hora;
                 }
             });
-            let statusTotal = '';
-            if (isA) {
-                statusTotal = `Solicitado: <strong>${Number(i.t.toFixed(2))}${u}</strong>  |  <span style="color:white; background:green; padding:2px 4px; border-radius:3px;">Entregue: <strong>${Number(i.ae.toFixed(2))}${u}</strong></span>`;
-                if (i.t > i.ae) statusTotal += `  |  Falta: <strong style="color:var(--danger-color);">${Number((i.t - i.ae).toFixed(2))}${u}</strong>`;
-            } else { statusTotal = `Total Solicitado: <strong>${Number(i.t.toFixed(2))}${u}</strong>`; }
-            
-            let ih = ''; 
-            if (i.entregasBrutas.length > 0) { 
-                let g = {};
-              i.entregasBrutas.forEach(e => {
-                    let dAp = e.data ? e.data.substring(0, 10) : "S/D"; 
-                    let hM = e.data ? e.data.match(/\d{2}:\d{2}/) : null; 
-                    let hAp = hM ? hM[0] : ""; 
-                    
-                    let emailAg = (e.agente || "").toLowerCase().trim();
-                    let nomeCompleto = window.mapaUsuarios[emailAg]; 
 
-                    if (!nomeCompleto) {
-                        let prefixo = emailAg.split('@')[0];
-                        let chaveEncontrada = Object.keys(window.mapaUsuarios).find(key => 
-                            key.split('@')[0] === prefixo || key === prefixo
-                        );
-                        if (chaveEncontrada) nomeCompleto = window.mapaUsuarios[chaveEncontrada];
-                    }
+            const listaEntregas = Object.values(grupos).sort((a, b) => {
+                const ta = a.data ? a.data.getTime() : 0;
+                const tb = b.data ? b.data.getTime() : 0;
+                return tb - ta || b.hF.localeCompare(a.hF);
+            });
+            let historicoHtml = '';
+            let mesAtual = null;
+            listaEntregas.forEach(x => {
+                const mesLabel = x.data ? nomeMesRelatorio(x.data) : 'DATA NÃO INFORMADA';
+                const monthKey = x.data ? x.monthKey : '9999-99';
+                if (monthKey !== mesAtual) {
+                    if (mesAtual !== null) historicoHtml += `</div>`;
+                    historicoHtml += `<div class="individual-month-group"><div class="individual-month-title">${mesLabel}</div>`;
+                    mesAtual = monthKey;
+                }
+                const infoH = (x.hI && x.hF && x.hI !== x.hF) ? `das ${x.hI} às ${x.hF}` : (x.hI ? `às ${x.hI}` : '');
+                const infoV = x.viagens > 1 ? `${x.viagens} viagens` : '1 lançamento';
+                historicoHtml += `<div class="individual-delivery-row">
+                                    <div class="individual-delivery-date">${x.dataTexto}</div>
+                                    <div class="individual-delivery-detail"><strong>${Number(x.totalQtd.toFixed(2))}${u}</strong> por <strong>${x.agente}</strong>
+                                      <small>${infoV}${infoH ? ` · ${infoH}` : ''}</small>
+                                    </div>
+                                  </div>`;
+            });
+            if (mesAtual !== null) historicoHtml += `</div>`;
+            if (!historicoHtml) historicoHtml = `<div class="individual-no-history">Nenhuma entrega registrada no histórico.</div>`;
 
-                    let agL = nomeCompleto || (e.agente ? e.agente.split('@')[0] : "Agente");
-                    let cG = `${dAp}_${agL}`;
-                    
-                    if(!g[cG]) g[cG] = { data: dAp, agente: agL, totalQtd: 0, viagens: 0, hI: hAp, hF: hAp };
-                    g[cG].totalQtd += parseFloat(e.qtd); g[cG].viagens++;
-                    if (hAp) { if (!g[cG].hI || hAp < g[cG].hI) g[cG].hI = hAp; if (!g[cG].hF || hAp > g[cG].hF) g[cG].hF = hAp; }
-                });
-                
-                Object.values(g).forEach(x => { 
-                    let infoH = (x.hI && x.hF && x.hI !== x.hF) ? `(das ${x.hI} às ${x.hF})` : (x.hI ? `(às ${x.hI})` : ""); 
-                    let infoV = x.viagens > 1 ? `[${x.viagens} viagens]` : `[1 lançamento]`;
-                    
-                    ih += `<div style="margin-bottom: 6px; font-size:0.85rem; color:#333; border-bottom: 1px solid #eee; padding-bottom: 4px;">
-                        • ${x.data}: <strong style="color:var(--primary-color); font-size:0.9rem;">${Number(x.totalQtd.toFixed(2))}${u}</strong> 
-                        por <strong style="text-transform: capitalize; color:#000;">${x.agente}</strong> 
-                        <br><span style="color:#666; font-size:0.75rem;">${infoV} ${infoH}</span>
-                    </div>`; 
-                });
-            } else { ih = `<div style="font-size:0.8rem; color:#777;">Nenhuma entrega registrada.</div>`; }
+            const ultimaDataTexto = i.ultimaData ? i.ultimaData.toLocaleString('pt-BR') : 'Não informada';
+            const rotuloUltimaData = isA && i.entregasBrutas.length ? 'Última carga registrada' : 'Último registro / entrega';
 
-            // MÁGICA: Transformamos a linha num Accordion recolhido (<details>)
-            h += `<tr>
-                    <td style="padding: 0; border: none; border-bottom: 2px solid #aaa;">
-                        <details class="indiv-leque" style="background:#fff; width: 100%;">
-                            <summary style="cursor:pointer; outline:none; background-color: #e2e8f0; padding: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 5px;">
-                                <span style="font-size: 1.05rem; color: var(--primary-color);">👤 <strong>${i.n}</strong> <small style="color:#555;">(RG: ${i.rg})</small></span>
-                                <div style="display: flex; align-items: center; gap: 10px;">
-                                    <span style="font-size: 0.95rem; background: #fff; padding: 3px 8px; border-radius: 4px; border: 1px solid #cbd5e1;">${statusTotal}</span>
-                                    <span style="font-size:0.8rem; color:#0275d8; font-weight:bold;" class="no-print">🔽 Exp.</span>
-                                </div>
-                            </summary>
-                            <div style="display: flex; flex-wrap: wrap; width: 100%; border-top: 1px solid #ccc;">
-                                <div style="flex: 1; min-width: 250px; padding: 10px; border-right: 1px solid #eee;">
-                                    <div style="font-size:0.85rem; font-weight:bold; color:var(--primary-color); margin-bottom:6px; border-bottom:1px solid #ddd;">📍 Endereços de Destino</div>
-                                    ${locaisHtml}
-                                </div>
-                                <div style="flex: 1; min-width: 250px; padding: 10px; background: #fafafa;">
-                                    <div style="font-size:0.85rem; font-weight:bold; color:var(--primary-color); margin-bottom:6px; border-bottom:1px solid #ddd;">🚛 Histórico de Entregas</div>
-                                    ${ih}
-                                </div>
-                            </div>
-                        </details>
-                    </td>
-                  </tr>`; 
-        }); 
+            h += `<article class="individual-report-card">
+                    <div class="individual-person-header">
+                        <div class="individual-person-name">👤 <strong>${i.n}</strong> <span style="font-size:.78em; color:#526273;">(RG: ${i.rg})</span></div>
+                        <div class="individual-person-status">${statusTotal}</div>
+                    </div>
+                    <div class="individual-last-date">🕒 ${rotuloUltimaData}: <strong>${ultimaDataTexto}</strong></div>
+                    <div class="individual-report-grid">
+                        <section class="individual-report-section">
+                            <div class="individual-section-title">📍 ENDEREÇOS E QUANTIDADES</div>
+                            ${locaisHtml || '<div class="individual-no-history">Endereço não informado.</div>'}
+                        </section>
+                        <section class="individual-report-section">
+                            <div class="individual-section-title">🚛 HISTÓRICO DE ENTREGAS — MAIS RECENTES PRIMEIRO</div>
+                            ${historicoHtml}
+                        </section>
+                    </div>
+                  </article>`;
+        });
 
-        let vdTotal = isA ? `Solicitado: ${Number(grandTotalSol.toFixed(2))}${u}   |   <span style="color:white; background:green; padding:3px 8px; border-radius:4px;">Entregue: ${Number(grandTotalEmp.toFixed(2))}${u}</span>` : `${Number(grandTotalSol.toFixed(2))}${u}`;
-        h += `<tr style="background-color: var(--primary-color); color: white;"><td colspan="2" style="text-align:center; font-weight:bold; font-size:1.1rem; padding: 12px;">📊 TOTAL GERAL DO RELATÓRIO ➔ ${vdTotal}</td></tr>`;
-
-        return h + `</tbody></table>`;
+        let totalFinal = `TOTAL GERAL: ${Number(grandTotalSol.toFixed(2))}${u}`;
+        if (isA) totalFinal += ` &nbsp;|&nbsp; ENTREGUE: ${Number(grandTotalEmp.toFixed(2))}${u} &nbsp;|&nbsp; PENDENTE: ${Number(saldoPendente.toFixed(2))}${u}`;
+        h += `<div class="individual-report-total">📊 ${totalFinal}</div>`;
+        return h;
     }
 
      function buildGroupedHTML(arr, tit, sel) {
