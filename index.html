@@ -470,6 +470,19 @@
         }
         .btn-editar-entrega-agua:hover { background:#e1edf8; border-color:#6b94ba; }
         .btn-editar-entrega-agua:focus-visible { outline:2px solid #2563eb; outline-offset:2px; }
+        .btn-excluir-viagem-agua {
+            border:1px solid #fecaca; background:#fff5f5; color:#b42318;
+            border-radius:6px; padding:6px 9px; min-height:32px;
+            font-size:.72rem; font-weight:800; cursor:pointer;
+        }
+        .btn-excluir-viagem-agua:hover { background:#fee2e2; border-color:#f87171; }
+        .btn-excluir-viagem-agua:focus-visible { outline:2px solid #dc2626; outline-offset:2px; }
+        .edicao-agua-viagem-acoes { grid-column:1 / -1; display:flex; justify-content:flex-end; margin-top:-2px; }
+        .modal-exclusao-alerta {
+            padding:11px 12px; margin:0 0 13px; border:1px solid #fecaca;
+            border-left:4px solid #dc2626; border-radius:9px; background:#fff5f5;
+            color:#7f1d1d; font-size:.84rem; line-height:1.45;
+        }
 
         /* Modal profissional de descarga de água */
         #modalDescarregarAgua, #modalEditarEntregaAgua { padding:16px; overflow-y:auto; }
@@ -545,6 +558,7 @@
             .modal-agua-titulo { font-size:1.02rem; }
             .individual-delivery-actions { gap:4px; }
             .btn-editar-entrega-agua { min-height:30px; font-size:.68rem; }
+            .btn-excluir-viagem-agua { min-height:30px; font-size:.68rem; }
         }
 
     
@@ -668,13 +682,37 @@
             <div id="edicaoAguaResumo" class="modal-edicao-resumo"></div>
             <div id="edicaoAguaItens" class="edicao-agua-itens"></div>
             <div class="edicao-agua-total-preview"><span>Novo total calculado do dia</span><strong id="edicaoAguaNovoTotal">0 m³</strong></div>
-            <p class="modal-agua-ajuda">Corrija somente a viagem com valor incorreto. As demais viagens permanecem exatamente como foram lançadas; o total diário e o acumulado do beneficiário serão recalculados.</p>
+            <p class="modal-agua-ajuda">Corrija somente a viagem com valor incorreto. As demais viagens permanecem exatamente como foram lançadas; o total diário e o acumulado do beneficiário serão recalculados. Agentes só podem corrigir as próprias viagens no dia do lançamento. Supervisor e administrador podem corrigir registros de qualquer data.</p>
             <label class="modal-agua-campo" for="inputMotivoEdicaoEntregaAgua">Justificativa da correção (obrigatória)</label>
             <textarea id="inputMotivoEdicaoEntregaAgua" maxlength="300" placeholder="Ex.: Quantidade digitada incorretamente no lançamento original."></textarea>
             <p class="modal-edicao-auditoria">A quantidade anterior, a nova quantidade, o usuário que corrigiu e a justificativa serão registrados no log de auditoria.</p>
             <div class="modal-agua-acoes">
                 <button type="button" class="modal-agua-btn-cancelar" onclick="fecharModalEdicaoEntregaAgua()">Cancelar</button>
                 <button type="button" id="btnSalvarEdicaoEntregaAgua" class="modal-agua-btn-confirmar" onclick="salvarEdicaoEntregaAgua()">✓ Salvar correção</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="modalExcluirViagemAgua" class="modal" onclick="if(event.target === this) fecharModalExclusaoViagemAgua()">
+    <div class="modal-agua-card" role="dialog" aria-modal="true" aria-labelledby="modalExcluirViagemAguaTitulo">
+        <div class="modal-agua-topo">
+            <div class="modal-agua-icone" style="background:#fee2e2;color:#b42318;">🗑️</div>
+            <div>
+                <h3 class="modal-agua-titulo" id="modalExcluirViagemAguaTitulo">Excluir viagem de água</h3>
+                <p class="modal-agua-subtitulo">Ação registrada na auditoria</p>
+            </div>
+            <button type="button" class="modal-agua-fechar" aria-label="Fechar" onclick="fecharModalExclusaoViagemAgua()">×</button>
+        </div>
+        <div class="modal-agua-corpo">
+            <div id="exclusaoAguaResumo" class="modal-edicao-resumo"></div>
+            <div class="modal-exclusao-alerta"><strong>Confirme a exclusão.</strong><br>Esta viagem será removida do histórico. O volume entregue e, quando aplicável, o volume solicitado do abastecimento contínuo serão recalculados. Essa ação não pode ser desfeita pela tela.</div>
+            <label class="modal-agua-campo" for="inputMotivoExclusaoEntregaAgua">Justificativa da exclusão (obrigatória)</label>
+            <textarea id="inputMotivoExclusaoEntregaAgua" maxlength="300" placeholder="Ex.: Viagem lançada em duplicidade."></textarea>
+            <p class="modal-edicao-auditoria">O lançamento original, a quantidade removida, o usuário responsável e a justificativa serão registrados no log de auditoria.</p>
+            <div class="modal-agua-acoes">
+                <button type="button" class="modal-agua-btn-cancelar" onclick="fecharModalExclusaoViagemAgua()">Cancelar</button>
+                <button type="button" id="btnConfirmarExclusaoViagemAgua" class="modal-agua-btn-confirmar" style="background:#b42318;" onclick="confirmarExclusaoViagemAgua()">🗑️ Excluir viagem</button>
             </div>
         </div>
     </div>
@@ -2070,10 +2108,52 @@ function toggleTipoAgua() {
     let modalAguaId = null;
     let modalAguaFalta = 0;
     let modalEdicaoEntregaAguaAtual = null;
+    let modalExclusaoEntregaAguaAtual = null;
 
-    function usuarioPodeCorrigirEntregaAgua() {
-        // Usuários padrão, agentes, supervisores e administradores aprovados podem corrigir.
-        return currentUserStatus === 'aprovado' && !!(auth && auth.currentUser);
+    function chaveDataBrasiliaEntregaAgua(valor) {
+        if (!valor) return '';
+        const texto = String(valor).trim();
+        // Os lançamentos novos são gravados como data/hora pt-BR no fuso de Brasília.
+        // Nesse formato, a data inicial já representa o dia operacional correto.
+        const ptBr = texto.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+        if (ptBr) return `${ptBr[3]}-${String(ptBr[2]).padStart(2, '0')}-${String(ptBr[1]).padStart(2, '0')}`;
+
+        // Compatibilidade com registros antigos em ISO ou timestamp.
+        const data = new Date(texto);
+        if (Number.isNaN(data.getTime())) return '';
+        const partes = new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit'
+        }).formatToParts(data);
+        const mapa = Object.fromEntries(partes.map(p => [p.type, p.value]));
+        return `${mapa.year}-${mapa.month}-${mapa.day}`;
+    }
+
+    function hojeChaveBrasiliaEntregaAgua() {
+        return chaveDataBrasiliaEntregaAgua(new Date().toISOString());
+    }
+
+    function usuarioPodeCorrigirEntregaAgua(fontes) {
+        if (currentUserStatus !== 'aprovado' || !(auth && auth.currentUser) || !currentUserEmail) return false;
+        if (!Array.isArray(fontes) || fontes.length === 0) return false;
+
+        // Administrador e supervisor podem corrigir qualquer lançamento, inclusive de dias anteriores.
+        if (currentUserNivel === 'admin' || currentUserNivel === 'supervisor') return true;
+
+        // O perfil padrão não pode corrigir. O agente só corrige as próprias viagens no dia do lançamento.
+        if (currentUserNivel !== 'agente') return false;
+        const emailAtual = String(currentUserEmail).trim().toLowerCase();
+        const hoje = hojeChaveBrasiliaEntregaAgua();
+        return fontes.every(fonte =>
+            String(fonte.agente || '').trim().toLowerCase() === emailAtual &&
+            chaveDataBrasiliaEntregaAgua(fonte.data) === hoje
+        );
+    }
+
+    function mensagemPermissaoEdicaoAgua() {
+        if (currentUserNivel === 'agente') {
+            return 'O perfil agente pode corrigir somente as próprias cargas e somente no mesmo dia do lançamento. Depois desse dia, a correção fica disponível apenas para supervisor ou administrador.';
+        }
+        return 'Seu perfil não possui permissão para corrigir lançamentos de água. Essa função está disponível para agentes (nas próprias cargas do dia), supervisores e administradores.';
     }
 
     function adicionarAgua(id) {
@@ -2170,13 +2250,13 @@ function toggleTipoAgua() {
     }
 
     function abrirModalEdicaoEntregaAgua(chave) {
-        if (!usuarioPodeCorrigirEntregaAgua()) {
-            alert('É necessário estar conectado com um usuário aprovado para corrigir lançamentos.');
-            return;
-        }
         const edicao = window.__edicoesEntregaAgua && window.__edicoesEntregaAgua[String(chave)];
         if (!edicao || !Array.isArray(edicao.fontes) || edicao.fontes.length === 0) {
             alert('Não foi possível localizar os lançamentos originais deste dia. Atualize o relatório e tente novamente.');
+            return;
+        }
+        if (!usuarioPodeCorrigirEntregaAgua(edicao.fontes)) {
+            alert(mensagemPermissaoEdicaoAgua());
             return;
         }
         modalEdicaoEntregaAguaAtual = edicao;
@@ -2200,6 +2280,7 @@ function toggleTipoAgua() {
                 <label class="edicao-agua-viagem-campo">Corrigir para (m³)
                     <input type="number" id="inputNovaQtdEntregaAgua_${indice}" data-indice="${indice}" inputmode="decimal" step="0.01" min="0" value="${Number((Number(fonte.qtd) || 0).toFixed(2))}" oninput="atualizarTotalEdicaoEntregaAgua()">
                 </label>
+                ${usuarioPodeCorrigirEntregaAgua([fonte]) ? `<div class="edicao-agua-viagem-acoes"><button type="button" class="btn-excluir-viagem-agua" onclick="abrirModalExclusaoViagemAgua('${String(chave)}', ${indice})">🗑️ Excluir esta viagem</button></div>` : ''}
             </div>`;
         }).join('');
         document.getElementById('inputMotivoEdicaoEntregaAgua').value = '';
@@ -2207,6 +2288,142 @@ function toggleTipoAgua() {
         document.getElementById('modalEditarEntregaAgua').style.display = 'flex';
         const primeiro = document.getElementById('inputNovaQtdEntregaAgua_0');
         if (primeiro) setTimeout(() => primeiro.focus(), 120);
+    }
+
+    function abrirModalExclusaoViagemAgua(chaveEdicao, indiceFonte) {
+        const edicao = window.__edicoesEntregaAgua && window.__edicoesEntregaAgua[String(chaveEdicao)];
+        const fonte = edicao && Array.isArray(edicao.fontes) ? edicao.fontes[Number(indiceFonte)] : null;
+        if (!edicao || !fonte) {
+            alert('Não foi possível localizar a viagem. Atualize o relatório e tente novamente.');
+            return;
+        }
+        if (!usuarioPodeCorrigirEntregaAgua([fonte])) {
+            alert(mensagemPermissaoEdicaoAgua());
+            return;
+        }
+        modalExclusaoEntregaAguaAtual = {
+            beneficiario: edicao.beneficiario,
+            dataTexto: edicao.dataTexto,
+            agente: edicao.agente,
+            fonte: { ...fonte }
+        };
+        const dataHora = parseDataRelatorio(fonte.data);
+        const horario = dataHora ? dataHora.toLocaleString('pt-BR') : String(fonte.data || edicao.dataTexto || 'Data não informada');
+        const agente = fonte.agente ? String(fonte.agente).split('@')[0] : edicao.agente;
+        document.getElementById('exclusaoAguaResumo').innerHTML =
+            `<strong>Beneficiário:</strong> ${escaparHtmlEdicaoAgua(edicao.beneficiario)}<br>` +
+            `<strong>Data/hora:</strong> ${escaparHtmlEdicaoAgua(horario)}<br>` +
+            `<strong>Agente do lançamento:</strong> ${escaparHtmlEdicaoAgua(agente)}<br>` +
+            `<strong>Quantidade que será removida:</strong> ${Number((Number(fonte.qtd) || 0).toFixed(2))} m³`;
+        document.getElementById('inputMotivoExclusaoEntregaAgua').value = '';
+        // Mantém o modal de correção em memória e o oculta temporariamente.
+        document.getElementById('modalEditarEntregaAgua').style.display = 'none';
+        document.getElementById('modalExcluirViagemAgua').style.display = 'flex';
+        setTimeout(() => document.getElementById('inputMotivoExclusaoEntregaAgua').focus(), 100);
+    }
+
+    function fecharModalExclusaoViagemAgua(reabrirEdicao = true) {
+        const modal = document.getElementById('modalExcluirViagemAgua');
+        if (modal) modal.style.display = 'none';
+        modalExclusaoEntregaAguaAtual = null;
+        if (reabrirEdicao && modalEdicaoEntregaAguaAtual) {
+            const modalEdicao = document.getElementById('modalEditarEntregaAgua');
+            if (modalEdicao) modalEdicao.style.display = 'flex';
+        }
+    }
+
+    async function confirmarExclusaoViagemAgua() {
+        const exclusao = modalExclusaoEntregaAguaAtual;
+        if (!exclusao || !exclusao.fonte) return;
+        const fonte = exclusao.fonte;
+        if (!usuarioPodeCorrigirEntregaAgua([fonte])) {
+            alert(mensagemPermissaoEdicaoAgua());
+            return;
+        }
+        if (!navigator.onLine || !db || typeof db.runTransaction !== 'function') {
+            alert('A exclusão exige conexão com o Firebase. Conecte-se à internet e tente novamente.');
+            return;
+        }
+        const motivo = document.getElementById('inputMotivoExclusaoEntregaAgua').value.trim();
+        if (motivo.length < 5) {
+            alert('Informe uma justificativa com pelo menos 5 caracteres.');
+            document.getElementById('inputMotivoExclusaoEntregaAgua').focus();
+            return;
+        }
+        const btn = document.getElementById('btnConfirmarExclusaoViagemAgua');
+        btn.disabled = true;
+        btn.textContent = 'Excluindo...';
+        try {
+            const id = String(fonte.recordId || '');
+            if (!id || id === 'undefined' || id === 'null') throw new Error('A viagem não possui identificador de origem válido.');
+            const resultado = await db.runTransaction(async transaction => {
+                const ref = db.collection('doacoes_capanema').doc(id);
+                const snap = await transaction.get(ref);
+                if (!snap.exists) throw new Error('O cadastro de origem não foi encontrado no Firebase.');
+                const dados = snap.data() || {};
+                const entregas = Array.isArray(dados.entregasAgua) ? dados.entregasAgua.map(e => ({ ...e })) : [];
+                const indice = Number(fonte.deliveryIndex);
+                if (!Number.isInteger(indice) || indice < 0 || indice >= entregas.length) {
+                    throw new Error('O histórico mudou desde que o relatório foi aberto. Atualize o relatório antes de excluir.');
+                }
+                const atual = entregas[indice] || {};
+                // Segunda validação das permissões diretamente contra o documento atual do Firestore.
+                if (currentUserNivel !== 'admin' && currentUserNivel !== 'supervisor') {
+                    const emailAtual = String(currentUserEmail || '').trim().toLowerCase();
+                    const emailLancamento = String(atual.agente || '').trim().toLowerCase();
+                    if (currentUserNivel !== 'agente' || !emailAtual || emailLancamento !== emailAtual) {
+                        throw new Error('Permissão negada: agente só pode excluir as próprias viagens.');
+                    }
+                    if (chaveDataBrasiliaEntregaAgua(atual.data) !== hojeChaveBrasiliaEntregaAgua()) {
+                        throw new Error('Prazo de exclusão do agente encerrado. Após o dia do lançamento, somente supervisor ou administrador pode excluir.');
+                    }
+                }
+                const quantidadeAtual = Number(atual.qtd) || 0;
+                const corresponde = String(atual.data || '') === String(fonte.data || '') &&
+                    String(atual.agente || '') === String(fonte.agente || '') &&
+                    Math.abs(quantidadeAtual - Number(fonte.qtd || 0)) < 0.0001;
+                if (!corresponde) throw new Error('A viagem foi alterada por outro usuário. Atualize o relatório e tente novamente.');
+
+                entregas.splice(indice, 1);
+                const entregueAnterior = Number(dados.qtdAguaEntregue) || 0;
+                const novoEntregue = Math.max(0, Number((entregueAnterior - quantidadeAtual).toFixed(2)));
+                const atualizacao = {
+                    entregasAgua: entregas,
+                    qtdAguaEntregue: novoEntregue,
+                    data_atualizacao: new Date().toISOString(),
+                    synced: true
+                };
+                if (dados.tipoAgua === 'periodo') {
+                    atualizacao.qtdAgua = novoEntregue;
+                } else {
+                    const solicitado = Number(dados.qtdAgua) || 0;
+                    const aguaConcluida = solicitado > 0 && novoEntregue >= solicitado - 0.001;
+                    atualizacao.aguaEntregue = aguaConcluida;
+                    if (!aguaConcluida && dados.status === 'entregue') atualizacao.status = 'pendente';
+                }
+                transaction.update(ref, atualizacao);
+                return { atualizacao, quantidadeRemovida: quantidadeAtual, totalAnterior: entregueAnterior, novoTotal: novoEntregue };
+            });
+
+            const local = records.find(r => String(r.id) === id);
+            if (local) Object.assign(local, resultado.atualizacao);
+            localStorage.setItem('defesaCivilRecords', JSON.stringify(records));
+
+            const detalheAuditoria = `Beneficiário: ${exclusao.beneficiario} | Data do lançamento: ${exclusao.dataTexto} | Agente: ${fonte.agente} | Quantidade removida: ${Number(resultado.quantidadeRemovida.toFixed(2))}m³ | Total entregue anterior: ${Number(resultado.totalAnterior.toFixed(2))}m³ | Novo total entregue: ${Number(resultado.novoTotal.toFixed(2))}m³ | Registro de origem: ${id} | Justificativa: ${motivo}`;
+            await registrarLog('EXCLUSÃO DE VIAGEM DE ÁGUA', detalheAuditoria, local ? (local.codigo || '') : '');
+
+            fecharModalExclusaoViagemAgua(false);
+            fecharModalEdicaoEntregaAgua();
+            carregarPainelDespacho();
+            if (document.getElementById('reportSection') && !document.getElementById('reportSection').classList.contains('hidden')) generateReport();
+            alert(`Viagem excluída. Foram removidos ${Number(resultado.quantidadeRemovida.toFixed(2))}m³. O total entregue foi recalculado para ${Number(resultado.novoTotal.toFixed(2))}m³.`);
+        } catch (erro) {
+            console.error('Falha ao excluir viagem de água:', erro);
+            alert(`Não foi possível excluir a viagem. Nenhum dado local foi alterado.\n\n${erro.message || erro}`);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = '🗑️ Excluir viagem';
+        }
     }
 
     function atualizarTotalEdicaoEntregaAgua() {
@@ -2233,8 +2450,8 @@ function toggleTipoAgua() {
     async function salvarEdicaoEntregaAgua() {
         const edicao = modalEdicaoEntregaAguaAtual;
         if (!edicao) return;
-        if (!usuarioPodeCorrigirEntregaAgua()) {
-            alert('A sessão não está aprovada. Entre novamente antes de corrigir o lançamento.');
+        if (!usuarioPodeCorrigirEntregaAgua(edicao.fontes)) {
+            alert(mensagemPermissaoEdicaoAgua());
             return;
         }
         if (!navigator.onLine || !db || typeof db.runTransaction !== 'function') {
@@ -2301,6 +2518,17 @@ function toggleTipoAgua() {
                             throw new Error('O histórico mudou desde que o relatório foi aberto. Atualize o relatório antes de tentar novamente.');
                         }
                         const atual = entregas[indice] || {};
+                        // Segunda trava, usando o documento atual do Firestore (não apenas o estado da tela).
+                        if (currentUserNivel !== 'admin' && currentUserNivel !== 'supervisor') {
+                            const emailAtual = String(currentUserEmail || '').trim().toLowerCase();
+                            const emailLancamento = String(atual.agente || '').trim().toLowerCase();
+                            if (currentUserNivel !== 'agente' || !emailAtual || emailLancamento !== emailAtual) {
+                                throw new Error('Permissão negada: agentes só podem corrigir lançamentos próprios.');
+                            }
+                            if (chaveDataBrasiliaEntregaAgua(atual.data) !== hojeChaveBrasiliaEntregaAgua()) {
+                                throw new Error('Prazo de correção do agente encerrado. Após o dia do lançamento, somente supervisor ou administrador pode corrigir.');
+                            }
+                        }
                         const qtdAtual = Number(atual.qtd) || 0;
                         const confere = String(atual.data || '') === String(fonte.data || '') &&
                             String(atual.agente || '') === String(fonte.agente || '') &&
@@ -3233,13 +3461,14 @@ function clearFormFields() {
                 const infoH = (x.hI && x.hF && x.hI !== x.hF) ? `das ${x.hI} às ${x.hF}` : (x.hI ? `às ${x.hI}` : '');
                 const infoV = x.viagens > 1 ? `${x.viagens} viagens` : '1 lançamento';
                 let acaoEditar = '';
-                if (isA && usuarioPodeCorrigirEntregaAgua() && Array.isArray(x.fontes) && x.fontes.length) {
+                if (isA && usuarioPodeCorrigirEntregaAgua(x.fontes)) {
                     const chaveEdicao = String(++proximaChaveEdicaoAgua);
                     window.__edicoesEntregaAgua[chaveEdicao] = {
                         beneficiario: i.n, dataTexto: x.dataTexto, agente: x.agente,
                         totalQtd: Number(x.totalQtd) || 0, fontes: x.fontes.map(f => ({ ...f }))
                     };
-                    acaoEditar = `<div class="individual-delivery-actions no-print"><button type="button" class="btn-editar-entrega-agua" onclick="abrirModalEdicaoEntregaAgua('${chaveEdicao}')">✏️ Corrigir total do dia</button></div>`;
+                    const rotuloEdicao = currentUserNivel === 'agente' ? '✏️ Corrigir minhas cargas (hoje)' : '✏️ Corrigir total do dia';
+                    acaoEditar = `<div class="individual-delivery-actions no-print"><button type="button" class="btn-editar-entrega-agua" onclick="abrirModalEdicaoEntregaAgua('${chaveEdicao}')">${rotuloEdicao}</button></div>`;
                 }
                 return `<div class="individual-delivery-row">
                             <div class="individual-delivery-date">${x.dataTexto}</div>
