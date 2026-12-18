@@ -460,7 +460,117 @@
             user-select: auto !important;
         }
 
-</style>
+
+        /* Correção auditável dos lançamentos diários de água */
+        .individual-delivery-detail { min-width:0; }
+        .individual-delivery-actions { display:flex; flex-wrap:wrap; gap:5px; margin-top:5px; }
+        .btn-editar-entrega-agua {
+            border:1px solid #b8cce0; background:#f2f7fc; color:#174a78; border-radius:5px;
+            padding:4px 8px; font-size:.7rem; font-weight:800; cursor:pointer; line-height:1.2;
+        }
+        .btn-editar-entrega-agua:hover { background:#e1edf8; border-color:#6b94ba; }
+        .btn-editar-entrega-agua:focus-visible { outline:2px solid #2563eb; outline-offset:2px; }
+
+        /* Modal profissional de descarga de água */
+        #modalDescarregarAgua, #modalEditarEntregaAgua { padding:16px; overflow-y:auto; }
+        .modal-agua-card {
+            width:min(100%, 470px); max-height:calc(100dvh - 32px); overflow-y:auto;
+            margin:auto; background:#fff; border:1px solid #d9e2ec; border-radius:16px;
+            box-shadow:0 22px 65px rgba(15,23,42,.30); padding:0; color:#243447;
+            text-align:left; animation:modalAguaEntrada .18s ease-out;
+        }
+        @keyframes modalAguaEntrada { from { opacity:0; transform:translateY(10px) scale(.985); } to { opacity:1; transform:translateY(0) scale(1); } }
+        .modal-agua-topo {
+            display:flex; align-items:center; gap:12px; padding:17px 18px;
+            background:linear-gradient(135deg,#eaf5fc,#f7fbff); border-bottom:1px solid #dbe7f1;
+        }
+        .modal-agua-icone {
+            display:flex; align-items:center; justify-content:center; width:46px; height:46px;
+            flex:0 0 46px; border-radius:13px; background:#d9efff; font-size:25px;
+        }
+        .modal-agua-titulo { margin:0; color:#16466f; font-size:1.12rem; line-height:1.25; }
+        .modal-agua-subtitulo { margin:3px 0 0; color:#63788d; font-size:.82rem; }
+        .modal-agua-fechar {
+            margin-left:auto; border:0; background:transparent; color:#526273;
+            font-size:25px; line-height:1; cursor:pointer; padding:4px 7px; border-radius:7px;
+        }
+        .modal-agua-corpo { padding:17px 18px 18px; }
+        .modal-agua-beneficiario {
+            padding:11px 12px; margin-bottom:13px; background:#f7fafc;
+            border:1px solid #e1e8ef; border-radius:9px; font-size:.92rem; line-height:1.45;
+        }
+        .modal-agua-beneficiario strong { color:#17365d; }
+        .aviso-agua-periodo {
+            display:flex; gap:10px; align-items:flex-start; padding:12px;
+            margin:0 0 15px; border:1px solid #f1c66d; border-left:5px solid #e6a23c;
+            border-radius:9px; background:#fff8e8; color:#79530b; font-size:.86rem; line-height:1.45;
+        }
+        .aviso-agua-periodo[hidden] { display:none !important; }
+        .aviso-agua-periodo .aviso-icone { font-size:21px; line-height:1; }
+        .aviso-agua-periodo strong { color:#704800; }
+        .modal-agua-campo { display:block; margin:0 0 14px; color:#334155; font-size:.84rem; font-weight:800; }
+        .modal-agua-input-wrap { display:flex; align-items:center; border:2px solid #8bbbd9; border-radius:10px; overflow:hidden; background:#fff; }
+        .modal-agua-input-wrap:focus-within { border-color:#2779ad; box-shadow:0 0 0 3px rgba(39,121,173,.12); }
+        .modal-agua-input-wrap input {
+            flex:1; width:100%; min-width:0; height:58px; border:0 !important; outline:0;
+            padding:8px 13px !important; margin:0 !important; font-size:1.55rem !important;
+            font-weight:800; color:#17365d; background:#fff;
+        }
+        .modal-agua-unidade { padding:0 15px; color:#315b84; font-size:1rem; font-weight:900; }
+        .modal-agua-ajuda { margin:-7px 0 15px; color:#718096; font-size:.76rem; line-height:1.35; }
+        .modal-agua-acoes { display:flex; gap:9px; margin-top:17px; }
+        .modal-agua-acoes button {
+            min-height:45px; flex:1; border:0; border-radius:9px; padding:10px 12px;
+            cursor:pointer; font-size:.9rem; font-weight:800;
+        }
+        .modal-agua-btn-cancelar { background:#edf1f5; color:#475569; }
+        .modal-agua-btn-confirmar { background:#16834a; color:#fff; box-shadow:0 2px 5px rgba(22,131,74,.2); }
+        .modal-agua-btn-confirmar:disabled { opacity:.6; cursor:wait; }
+        .modal-edicao-resumo {
+            padding:11px 12px; background:#f3f7fb; border:1px solid #dce6f0;
+            border-radius:9px; margin-bottom:14px; color:#334155; font-size:.86rem; line-height:1.45;
+        }
+        .modal-edicao-resumo strong { color:#17365d; }
+        .modal-edicao-auditoria { margin:0 0 12px; color:#64748b; font-size:.76rem; line-height:1.4; }
+        .modal-agua-campo textarea {
+            width:100%; min-height:76px; resize:vertical; padding:10px 11px;
+            border:1px solid #cbd5e1; border-radius:9px; font:inherit; font-size:.9rem;
+        }
+        .modal-agua-campo textarea:focus { outline:2px solid rgba(39,121,173,.2); border-color:#2779ad; }
+        @media (max-width:480px) {
+            #modalDescarregarAgua, #modalEditarEntregaAgua { padding:10px; align-items:center; }
+            .modal-agua-card { max-height:calc(100dvh - 20px); border-radius:13px; }
+            .modal-agua-topo { padding:14px; }
+            .modal-agua-corpo { padding:14px; }
+            .modal-agua-titulo { font-size:1.02rem; }
+            .individual-delivery-actions { gap:4px; }
+            .btn-editar-entrega-agua { min-height:30px; font-size:.68rem; }
+        }
+
+    
+        .edicao-agua-itens { display:flex; flex-direction:column; gap:8px; margin:0 0 13px; }
+        .edicao-agua-viagem {
+            display:grid; grid-template-columns:minmax(0,1fr) 128px; align-items:center; gap:10px;
+            padding:10px; border:1px solid #dce5ed; border-radius:9px; background:#fbfdff;
+        }
+        .edicao-agua-viagem-meta { min-width:0; color:#526273; font-size:.78rem; line-height:1.4; overflow-wrap:anywhere; }
+        .edicao-agua-viagem-meta strong { display:block; color:#17365d; font-size:.84rem; }
+        .edicao-agua-viagem-campo { margin:0; color:#334155; font-size:.72rem; font-weight:800; }
+        .edicao-agua-viagem-campo input {
+            width:100%; min-width:0; height:40px; margin-top:4px; padding:6px 8px;
+            border:1px solid #b9cad9; border-radius:7px; font-size:1rem; font-weight:800; color:#17365d;
+        }
+        .edicao-agua-total-preview {
+            display:flex; justify-content:space-between; align-items:center; gap:10px;
+            padding:11px 12px; margin:0 0 14px; border-radius:9px;
+            background:#eaf5ee; border:1px solid #c4e2ce; color:#245b39; font-size:.88rem;
+        }
+        .edicao-agua-total-preview strong { font-size:1.08rem; }
+        @media (max-width:380px) {
+            .edicao-agua-viagem { grid-template-columns:minmax(0,1fr) 105px; gap:7px; padding:8px; }
+        }
+
+    </style>
 </head>
 <body>
 <div id="loginOverlay" class="login-overlay" style="z-index: 10005; display: none;">
@@ -514,14 +624,58 @@
     </div>
 </div>
 
-<div id="modalDescarregarAgua" class="modal">
-    <div style="background:#fff; padding:20px; border-radius:8px; width:90%; max-width:350px; text-align:center;">
-        <h3 style="color:var(--agua-color); margin-top:0;">🚛 Descarregar Água</h3>
-        <p id="descAguaTexto" style="font-size:1.1rem; color:#555; margin-bottom:15px;"></p>
-        <input type="number" id="inputDescAgua" inputmode="decimal" step="0.1" placeholder="Ex: 5" style="width:100%; height:50px; font-size:1.5rem; text-align:center; margin-bottom:20px; border:2px solid var(--agua-color); border-radius:5px;" onkeypress="if(event.key === 'Enter'){ confirmarDescarregar(); this.blur(); }">
-        <div style="display:flex; gap:10px;">
-            <button onclick="fecharModalDescarregar()" style="flex:1; padding:12px; background:#777; color:#fff; border:none; border-radius:4px; font-size:1rem; cursor:pointer;">Cancelar</button>
-            <button onclick="confirmarDescarregar()" style="flex:1; padding:12px; background:var(--success-color); color:#fff; border:none; border-radius:4px; font-weight:bold; font-size:1rem; cursor:pointer;">✅ Confirmar</button>
+<div id="modalDescarregarAgua" class="modal" onclick="if(event.target === this) fecharModalDescarregar()">
+    <div class="modal-agua-card" role="dialog" aria-modal="true" aria-labelledby="modalAguaTitulo">
+        <div class="modal-agua-topo">
+            <div class="modal-agua-icone">🚛</div>
+            <div>
+                <h3 class="modal-agua-titulo" id="modalAguaTitulo">Registrar descarga de água</h3>
+                <p class="modal-agua-subtitulo">Lançamento no histórico operacional</p>
+            </div>
+            <button type="button" class="modal-agua-fechar" aria-label="Fechar" onclick="fecharModalDescarregar()">×</button>
+        </div>
+        <div class="modal-agua-corpo">
+            <div id="descAguaTexto" class="modal-agua-beneficiario"></div>
+            <div id="avisoAguaPeriodo" class="aviso-agua-periodo" hidden>
+                <span class="aviso-icone">⚠️</span>
+                <div><strong>ABASTECIMENTO CONTÍNUO — ATENÇÃO</strong><br>Esta ordem representa uma rota contínua. Cada descarga será registrada no histórico, mas o aviso continuará em Entregas Pendentes até a data final do fornecimento ou até a rota ser encerrada pela equipe responsável. Registrar uma viagem não encerra a ordem.</div>
+            </div>
+            <label class="modal-agua-campo" for="inputDescAgua">Quantidade descarregada nesta viagem</label>
+            <div class="modal-agua-input-wrap">
+                <input type="number" id="inputDescAgua" inputmode="decimal" step="0.1" min="0.1" placeholder="Ex.: 8" onkeydown="if(event.key === 'Enter'){ confirmarDescarregar(); this.blur(); }">
+                <span class="modal-agua-unidade">m³</span>
+            </div>
+            <p class="modal-agua-ajuda">Informe somente o volume desta viagem. O sistema somará o valor ao acumulado e registrará data, horário e agente.</p>
+            <div class="modal-agua-acoes">
+                <button type="button" class="modal-agua-btn-cancelar" onclick="fecharModalDescarregar()">Cancelar</button>
+                <button type="button" id="btnConfirmarDescarregar" class="modal-agua-btn-confirmar" onclick="confirmarDescarregar()">✓ Registrar descarga</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="modalEditarEntregaAgua" class="modal" onclick="if(event.target === this) fecharModalEdicaoEntregaAgua()">
+    <div class="modal-agua-card" role="dialog" aria-modal="true" aria-labelledby="modalEditarAguaTitulo">
+        <div class="modal-agua-topo">
+            <div class="modal-agua-icone">✏️</div>
+            <div>
+                <h3 class="modal-agua-titulo" id="modalEditarAguaTitulo">Corrigir lançamento diário</h3>
+                <p class="modal-agua-subtitulo">Correção registrada na auditoria</p>
+            </div>
+            <button type="button" class="modal-agua-fechar" aria-label="Fechar" onclick="fecharModalEdicaoEntregaAgua()">×</button>
+        </div>
+        <div class="modal-agua-corpo">
+            <div id="edicaoAguaResumo" class="modal-edicao-resumo"></div>
+            <div id="edicaoAguaItens" class="edicao-agua-itens"></div>
+            <div class="edicao-agua-total-preview"><span>Novo total calculado do dia</span><strong id="edicaoAguaNovoTotal">0 m³</strong></div>
+            <p class="modal-agua-ajuda">Corrija somente a viagem com valor incorreto. As demais viagens permanecem exatamente como foram lançadas; o total diário e o acumulado do beneficiário serão recalculados.</p>
+            <label class="modal-agua-campo" for="inputMotivoEdicaoEntregaAgua">Justificativa da correção (obrigatória)</label>
+            <textarea id="inputMotivoEdicaoEntregaAgua" maxlength="300" placeholder="Ex.: Quantidade digitada incorretamente no lançamento original."></textarea>
+            <p class="modal-edicao-auditoria">A quantidade anterior, a nova quantidade, o usuário que corrigiu e a justificativa serão registrados no log de auditoria.</p>
+            <div class="modal-agua-acoes">
+                <button type="button" class="modal-agua-btn-cancelar" onclick="fecharModalEdicaoEntregaAgua()">Cancelar</button>
+                <button type="button" id="btnSalvarEdicaoEntregaAgua" class="modal-agua-btn-confirmar" onclick="salvarEdicaoEntregaAgua()">✓ Salvar correção</button>
+            </div>
         </div>
     </div>
 </div>
@@ -1913,61 +2067,299 @@ function toggleTipoAgua() {
     function abrirModalLogistica() { document.getElementById('modalLogistica').style.display = 'flex'; carregarPainelDespacho(); }
     function fecharModalLogistica() { document.getElementById('modalLogistica').style.display = 'none'; }
 
-    let modalAguaId = null; let modalAguaFalta = 0;
+    let modalAguaId = null;
+    let modalAguaFalta = 0;
+    let modalEdicaoEntregaAguaAtual = null;
 
-   function adicionarAgua(id) {
-        const index = records.findIndex(r => r.id === id); if (index === -1) return;
-        let r = records[index]; 
-        let isPer = r.tipoAgua === 'periodo'; // Verifica se é contínuo
-        let falta = isPer ? 9999 : r.qtdAgua - (r.qtdAguaEntregue || 0);
-        
-        if (!isPer && falta <= 0) { alert("Toda a água solicitada já foi entregue!"); return; }
-        
-        modalAguaId = id; modalAguaFalta = falta;
-      if (isPer) {
-            document.getElementById('descAguaTexto').innerHTML = `<div style="background:#fff3cd; color:#856404; padding:10px; border-radius:5px; border:2px dashed #f0ad4e; margin-bottom:10px; font-size:0.9rem; line-height:1.4;">⚠️ <strong>ROTA CONTÍNUA!</strong><br>A sua viagem será gravada no histórico, mas este alerta <strong>NÃO VAI SUMIR</strong> do painel até a data final do período (${r.dataFimAgua.split('-').reverse().join('/')}).</div>Entrega para <strong>${r.nome}</strong>.<br><small style="color:var(--primary-color);">Já entregue acumulado: ${Number((r.qtdAguaEntregue||0).toFixed(2))}m³</small>`;
-        } else {
-            document.getElementById('descAguaTexto').innerHTML = `Faltam entregar <strong>${Number(falta.toFixed(2))} m³</strong> para <strong>${r.nome}</strong>.`;
-        }
-        document.getElementById('inputDescAgua').value = ''; document.getElementById('modalDescarregarAgua').style.display = 'flex';
-        setTimeout(() => document.getElementById('inputDescAgua').focus(), 100);
+    function usuarioPodeCorrigirEntregaAgua() {
+        // Usuários padrão, agentes, supervisores e administradores aprovados podem corrigir.
+        return currentUserStatus === 'aprovado' && !!(auth && auth.currentUser);
     }
 
+    function adicionarAgua(id) {
+        const index = records.findIndex(r => String(r.id) === String(id));
+        if (index === -1) return;
+        const r = records[index];
+        const isPer = r.tipoAgua === 'periodo';
+        const falta = isPer ? 9999 : Number(r.qtdAgua || 0) - Number(r.qtdAguaEntregue || 0);
 
-    function fecharModalDescarregar() { document.getElementById('modalDescarregarAgua').style.display = 'none'; modalAguaId = null; }
+        if (!isPer && falta <= 0) {
+            alert('Toda a água solicitada já foi entregue!');
+            return;
+        }
+
+        modalAguaId = id;
+        modalAguaFalta = falta;
+        const titulo = document.getElementById('modalAguaTitulo');
+        const avisoPeriodo = document.getElementById('avisoAguaPeriodo');
+        const desc = document.getElementById('descAguaTexto');
+        const input = document.getElementById('inputDescAgua');
+        const btn = document.getElementById('btnConfirmarDescarregar');
+
+        titulo.textContent = isPer ? 'Registrar viagem — abastecimento contínuo' : 'Registrar descarga de água';
+        avisoPeriodo.hidden = !isPer;
+        desc.innerHTML = `<strong>Beneficiário:</strong> ${r.nome || 'Não identificado'}<br>` +
+            `<strong>Bairro:</strong> ${r.bairro || 'Não informado'}<br>` +
+            (isPer
+                ? `<strong>Período:</strong> ${r.dataInicioAgua ? r.dataInicioAgua.split('-').reverse().join('/') : '—'} até ${r.dataFimAgua ? r.dataFimAgua.split('-').reverse().join('/') : '—'}<br><strong>Acumulado até agora:</strong> ${Number((r.qtdAguaEntregue || 0).toFixed(2))} m³`
+                : `<strong>Saldo a entregar:</strong> ${Number(falta.toFixed(2))} m³ de ${Number((r.qtdAgua || 0).toFixed(2))} m³ solicitados`);
+        input.value = '';
+        input.placeholder = isPer ? 'Ex.: 20' : `Máximo: ${Number(falta.toFixed(2))}`;
+        btn.textContent = isPer ? '✓ Registrar viagem' : '✓ Confirmar descarga';
+        document.getElementById('modalDescarregarAgua').style.display = 'flex';
+        setTimeout(() => input.focus(), 120);
+    }
+
+    function fecharModalDescarregar() {
+        const modal = document.getElementById('modalDescarregarAgua');
+        if (modal) modal.style.display = 'none';
+        modalAguaId = null;
+        modalAguaFalta = 0;
+    }
 
     async function confirmarDescarregar() {
-        if (!modalAguaId) return;
-        let novaQtd = parseFloat(document.getElementById('inputDescAgua').value.replace(',','.'));
-        
-        if (isNaN(novaQtd) || novaQtd <= 0) { alert("Valor inválido."); return; }
-        
-        const index = records.findIndex(r => r.id === modalAguaId); if (index === -1) return; 
-        let r = records[index];
-        let isPer = r.tipoAgua === 'periodo';
-
-        if (!isPer && novaQtd > modalAguaFalta) { alert(`Atenção: Não pode entregar mais do que o solicitado! Faltam apenas ${Number(modalAguaFalta.toFixed(2))} m³.`); return; }
-        
-        r.qtdAguaEntregue = (r.qtdAguaEntregue || 0) + novaQtd; 
-        
-        // MÁGICA: Se for período contínuo, o volume "solicitado" se iguala ao que foi entregue para o Relatório ficar perfeito!
-        if (isPer) r.qtdAgua = r.qtdAguaEntregue; 
-
-        if (!r.entregasAgua) r.entregasAgua = [];
-        let nomeAgente = auth.currentUser ? (auth.currentUser.email || auth.currentUser.displayName) : "Desconhecido";
-        r.entregasAgua.push({ data: new Date().toLocaleString('pt-BR'), agente: nomeAgente, qtd: novaQtd });
-        r.synced = false; records[index] = r; localStorage.setItem('defesaCivilRecords', JSON.stringify(records));
-        
-        fecharModalDescarregar(); await registrarLog("ENTREGA ÁGUA", `Total acumulado: ${Number(r.qtdAguaEntregue.toFixed(2))}m³ | Cód: [${r.codigo}] - ${r.nome}`, r.codigo); 
-        sincronizarFirebaseAutomatica(); carregarPainelDespacho(); 
-        if (!document.getElementById('reportSection').classList.contains('hidden')) generateReport();
-	// O ALERTA FINAL PARA O MOTORISTA DE PERÍODO CONTÍNUO
-        if (isPer) {
-            setTimeout(() => {
-                alert(`✅ Viagem de ${novaQtd}m³ gravada com sucesso no histórico!\n\nLembrete: Como esta é uma rota por Período, ela vai continuar no seu painel para as próximas viagens.`);
-            }, 500);
+        if (modalAguaId === null || modalAguaId === undefined) return;
+        const input = document.getElementById('inputDescAgua');
+        const btn = document.getElementById('btnConfirmarDescarregar');
+        const novaQtd = parseFloat(String(input.value).replace(',', '.'));
+        if (!Number.isFinite(novaQtd) || novaQtd <= 0) {
+            alert('Informe uma quantidade válida maior que zero.');
+            input.focus();
+            return;
         }
-		}
+
+        const index = records.findIndex(r => String(r.id) === String(modalAguaId));
+        if (index === -1) return;
+        const r = records[index];
+        const isPer = r.tipoAgua === 'periodo';
+        if (!isPer && novaQtd > modalAguaFalta + 0.0001) {
+            alert(`Atenção: não pode entregar mais do que o solicitado. Faltam apenas ${Number(modalAguaFalta.toFixed(2))} m³.`);
+            return;
+        }
+
+        const nomeAgente = auth.currentUser ? (auth.currentUser.email || auth.currentUser.displayName) : 'Desconhecido';
+        const novaEntrega = {
+            data: new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }),
+            agente: nomeAgente,
+            qtd: novaQtd
+        };
+        r.qtdAguaEntregue = Number((Number(r.qtdAguaEntregue || 0) + novaQtd).toFixed(2));
+        if (isPer) r.qtdAgua = r.qtdAguaEntregue;
+        if (!Array.isArray(r.entregasAgua)) r.entregasAgua = [];
+        r.entregasAgua.push(novaEntrega);
+        r.synced = false;
+        records[index] = r;
+        localStorage.setItem('defesaCivilRecords', JSON.stringify(records));
+
+        btn.disabled = true;
+        btn.textContent = 'Registrando...';
+        fecharModalDescarregar();
+        try {
+            await registrarLog('ENTREGA ÁGUA', `Viagem de ${Number(novaQtd.toFixed(2))}m³ registrada. Total acumulado: ${Number(r.qtdAguaEntregue.toFixed(2))}m³ | Cód: [${r.codigo}] - ${r.nome}`, r.codigo);
+            sincronizarFirebaseAutomatica();
+            carregarPainelDespacho();
+            if (document.getElementById('reportSection') && !document.getElementById('reportSection').classList.contains('hidden')) generateReport();
+        } finally {
+            btn.disabled = false;
+            btn.textContent = '✓ Registrar descarga';
+        }
+    }
+
+    function escaparHtmlEdicaoAgua(valor) {
+        return String(valor == null ? '' : valor).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function abrirModalEdicaoEntregaAgua(chave) {
+        if (!usuarioPodeCorrigirEntregaAgua()) {
+            alert('É necessário estar conectado com um usuário aprovado para corrigir lançamentos.');
+            return;
+        }
+        const edicao = window.__edicoesEntregaAgua && window.__edicoesEntregaAgua[String(chave)];
+        if (!edicao || !Array.isArray(edicao.fontes) || edicao.fontes.length === 0) {
+            alert('Não foi possível localizar os lançamentos originais deste dia. Atualize o relatório e tente novamente.');
+            return;
+        }
+        modalEdicaoEntregaAguaAtual = edicao;
+        document.getElementById('edicaoAguaResumo').innerHTML =
+            `<strong>Beneficiário:</strong> ${escaparHtmlEdicaoAgua(edicao.beneficiario)}<br>` +
+            `<strong>Data:</strong> ${escaparHtmlEdicaoAgua(edicao.dataTexto)}<br>` +
+            `<strong>Agente:</strong> ${escaparHtmlEdicaoAgua(edicao.agente)}<br>` +
+            `<strong>Viagens registradas:</strong> ${edicao.fontes.length}<br>` +
+            `<strong>Total original do dia:</strong> ${Number(edicao.totalQtd.toFixed(2))} m³`;
+
+        const lista = document.getElementById('edicaoAguaItens');
+        lista.innerHTML = edicao.fontes.map((fonte, indice) => {
+            const dataHora = parseDataRelatorio(fonte.data);
+            const horario = dataHora ? dataHora.toLocaleString('pt-BR') : String(fonte.data || edicao.dataTexto || 'Data não informada');
+            const agente = fonte.agente ? String(fonte.agente).split('@')[0] : edicao.agente;
+            return `<div class="edicao-agua-viagem">
+                <div class="edicao-agua-viagem-meta">
+                    <strong>Viagem ${indice + 1} — ${Number((Number(fonte.qtd) || 0).toFixed(2))} m³ original</strong>
+                    ${escaparHtmlEdicaoAgua(horario)}<br>${escaparHtmlEdicaoAgua(agente)}
+                </div>
+                <label class="edicao-agua-viagem-campo">Corrigir para (m³)
+                    <input type="number" id="inputNovaQtdEntregaAgua_${indice}" data-indice="${indice}" inputmode="decimal" step="0.01" min="0" value="${Number((Number(fonte.qtd) || 0).toFixed(2))}" oninput="atualizarTotalEdicaoEntregaAgua()">
+                </label>
+            </div>`;
+        }).join('');
+        document.getElementById('inputMotivoEdicaoEntregaAgua').value = '';
+        atualizarTotalEdicaoEntregaAgua();
+        document.getElementById('modalEditarEntregaAgua').style.display = 'flex';
+        const primeiro = document.getElementById('inputNovaQtdEntregaAgua_0');
+        if (primeiro) setTimeout(() => primeiro.focus(), 120);
+    }
+
+    function atualizarTotalEdicaoEntregaAgua() {
+        const edicao = modalEdicaoEntregaAguaAtual;
+        const visor = document.getElementById('edicaoAguaNovoTotal');
+        if (!edicao || !visor) return;
+        let total = 0;
+        let camposValidos = true;
+        edicao.fontes.forEach((fonte, indice) => {
+            const campo = document.getElementById(`inputNovaQtdEntregaAgua_${indice}`);
+            const valor = campo ? parseFloat(String(campo.value).replace(',', '.')) : NaN;
+            if (!Number.isFinite(valor) || valor < 0) camposValidos = false;
+            else total += valor;
+        });
+        visor.textContent = camposValidos ? `${Number(total.toFixed(2))} m³` : 'Preencha todas as viagens';
+    }
+
+    function fecharModalEdicaoEntregaAgua() {
+        const modal = document.getElementById('modalEditarEntregaAgua');
+        if (modal) modal.style.display = 'none';
+        modalEdicaoEntregaAguaAtual = null;
+    }
+
+    async function salvarEdicaoEntregaAgua() {
+        const edicao = modalEdicaoEntregaAguaAtual;
+        if (!edicao) return;
+        if (!usuarioPodeCorrigirEntregaAgua()) {
+            alert('A sessão não está aprovada. Entre novamente antes de corrigir o lançamento.');
+            return;
+        }
+        if (!navigator.onLine || !db || typeof db.runTransaction !== 'function') {
+            alert('A correção exige conexão com o Firebase. Conecte-se à internet e tente novamente.');
+            return;
+        }
+
+        const motivo = document.getElementById('inputMotivoEdicaoEntregaAgua').value.trim();
+        if (motivo.length < 5) {
+            alert('Informe uma justificativa com pelo menos 5 caracteres.');
+            document.getElementById('inputMotivoEdicaoEntregaAgua').focus();
+            return;
+        }
+        let fontesAtualizadas;
+        try {
+            fontesAtualizadas = edicao.fontes.map((fonte, indice) => {
+                const campo = document.getElementById(`inputNovaQtdEntregaAgua_${indice}`);
+                const valor = campo ? parseFloat(String(campo.value).replace(',', '.')) : NaN;
+                if (!Number.isFinite(valor) || valor < 0) throw new Error(`Informe uma quantidade válida para a viagem ${indice + 1}.`);
+                return { ...fonte, novaQtd: Number(valor.toFixed(2)) };
+            });
+        } catch (erroValidacao) {
+            alert(erroValidacao.message);
+            return;
+        }
+        const anterior = Number(edicao.totalQtd) || 0;
+        const novoTotal = Number(fontesAtualizadas.reduce((s, f) => s + f.novaQtd, 0).toFixed(2));
+        if (fontesAtualizadas.every(f => Math.abs(Number(f.qtd || 0) - f.novaQtd) < 0.005)) {
+            alert('Nenhuma quantidade foi alterada.');
+            return;
+        }
+
+        const btn = document.getElementById('btnSalvarEdicaoEntregaAgua');
+        btn.disabled = true;
+        btn.textContent = 'Salvando correção...';
+        try {
+            const porRegistro = new Map();
+            fontesAtualizadas.forEach(fonte => {
+                const id = String(fonte.recordId);
+                if (!id || id === 'undefined' || id === 'null') throw new Error('Um dos lançamentos não possui o identificador do cadastro de origem.');
+                if (!porRegistro.has(id)) porRegistro.set(id, []);
+                porRegistro.get(id).push(fonte);
+            });
+
+            // A transação lê todos os cadastros antes de escrever, valida que ninguém alterou os lançamentos e só então grava.
+            const planosSalvos = await db.runTransaction(async transaction => {
+                const documentos = new Map();
+                for (const id of porRegistro.keys()) {
+                    const ref = db.collection('doacoes_capanema').doc(id);
+                    const snap = await transaction.get(ref);
+                    if (!snap.exists) throw new Error(`O cadastro ${id} não foi encontrado no Firebase.`);
+                    documentos.set(id, { ref, data: snap.data() || {} });
+                }
+
+                const planos = [];
+                for (const [id, fontes] of porRegistro.entries()) {
+                    const docInfo = documentos.get(id);
+                    const dados = docInfo.data;
+                    const entregas = Array.isArray(dados.entregasAgua) ? dados.entregasAgua.map(e => ({ ...e })) : [];
+                    let delta = 0;
+                    fontes.forEach(fonte => {
+                        const indice = Number(fonte.deliveryIndex);
+                        if (!Number.isInteger(indice) || indice < 0 || indice >= entregas.length) {
+                            throw new Error('O histórico mudou desde que o relatório foi aberto. Atualize o relatório antes de tentar novamente.');
+                        }
+                        const atual = entregas[indice] || {};
+                        const qtdAtual = Number(atual.qtd) || 0;
+                        const confere = String(atual.data || '') === String(fonte.data || '') &&
+                            String(atual.agente || '') === String(fonte.agente || '') &&
+                            Math.abs(qtdAtual - Number(fonte.qtd || 0)) < 0.0001;
+                        if (!confere) throw new Error('Um lançamento foi alterado por outro usuário. Atualize o relatório para evitar sobrescrever dados recentes.');
+                        entregas[indice] = { ...atual, qtd: fonte.novaQtd };
+                        delta += fonte.novaQtd - qtdAtual;
+                    });
+
+                    const entregueAnterior = Number(dados.qtdAguaEntregue) || 0;
+                    const novoEntregue = Math.max(0, Number((entregueAnterior + delta).toFixed(2)));
+                    const atualizacao = {
+                        entregasAgua: entregas,
+                        qtdAguaEntregue: novoEntregue,
+                        data_atualizacao: new Date().toISOString(),
+                        synced: true
+                    };
+                    if (dados.tipoAgua === 'periodo') {
+                        // Em fornecimento contínuo o total solicitado acompanha o acumulado entregue.
+                        atualizacao.qtdAgua = novoEntregue;
+                    } else {
+                        const solicitado = Number(dados.qtdAgua) || 0;
+                        const aguaConcluida = solicitado > 0 && novoEntregue >= solicitado - 0.001;
+                        atualizacao.aguaEntregue = aguaConcluida;
+                        if (!aguaConcluida && dados.status === 'entregue') atualizacao.status = 'pendente';
+                    }
+                    planos.push({ id, atualizacao });
+                }
+                planos.forEach(plano => {
+                    transaction.update(documentos.get(plano.id).ref, plano.atualizacao);
+                });
+                return planos;
+            });
+
+            // Atualiza o cache local somente após a transação no Firestore confirmar.
+            planosSalvos.forEach(plano => {
+                const local = records.find(r => String(r.id) === String(plano.id));
+                if (!local) return;
+                Object.assign(local, plano.atualizacao);
+            });
+            localStorage.setItem('defesaCivilRecords', JSON.stringify(records));
+
+            const detalheViagens = fontesAtualizadas.map((f, indice) => `V${indice + 1}: ${Number((Number(f.qtd) || 0).toFixed(2))}→${Number(f.novaQtd.toFixed(2))}m³`).join('; ');
+            const resumoAuditoria = `Beneficiário: ${edicao.beneficiario} | Data: ${edicao.dataTexto} | Agente: ${edicao.agente} | Total anterior: ${Number(anterior.toFixed(2))}m³ | Novo total: ${Number(novoTotal.toFixed(2))}m³ | Viagens: ${detalheViagens} | Justificativa: ${motivo}`;
+            await registrarLog('CORREÇÃO DE LANÇAMENTO DE ÁGUA', resumoAuditoria, '');
+
+            fecharModalEdicaoEntregaAgua();
+            carregarPainelDespacho();
+            if (document.getElementById('reportSection') && !document.getElementById('reportSection').classList.contains('hidden')) generateReport();
+            alert(`Correção salva. O total diário foi atualizado de ${Number(anterior.toFixed(2))}m³ para ${Number(novoTotal.toFixed(2))}m³, e o acumulado foi recalculado.`);
+        } catch (erro) {
+            console.error('Falha ao corrigir lançamento de água:', erro);
+            alert(`Não foi possível salvar a correção. Nenhum dado local foi alterado.\n\n${erro.message || erro}`);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = '✓ Salvar correção';
+        }
+    }
+
     async function marcarEntregaTelha(id) {
         const index = records.findIndex(r => r.id === id); if (index === -1) return;
         if(!confirm("Deseja marcar estas telhas como ENTREGUES NO LOCAL? O alerta sairá do painel do motorista.")) return;
@@ -2685,7 +3077,14 @@ function clearFormFields() {
                 pessoa.locais[nomeLocal].ae += entregue;
                 grandTotalEmp += entregue;
                 if (Array.isArray(r.entregasAgua) && r.entregasAgua.length) {
-                    pessoa.entregasBrutas.push(...r.entregasAgua);
+                    r.entregasAgua.forEach((entrega, indiceEntrega) => {
+                        pessoa.entregasBrutas.push({
+                            ...entrega,
+                            __recordId: String(r.id),
+                            __deliveryIndex: indiceEntrega,
+                            __originalQtd: Number(entrega.qtd) || 0
+                        });
+                    });
                 }
             } else {
                 let dtEnt = r.dataHoraFormatada || r.dataISO || '';
@@ -2749,6 +3148,10 @@ function clearFormFields() {
                     </div>
                  </div>`;
 
+        // Chaves temporárias ligam cada linha diária aos lançamentos originais no Firestore.
+        window.__edicoesEntregaAgua = {};
+        let proximaChaveEdicaoAgua = 0;
+
         listaPessoas.forEach(i => {
             let locaisHtml = '';
             Object.keys(i.locais).forEach(loc => {
@@ -2789,10 +3192,17 @@ function clearFormFields() {
                 const chave = `${diaKey}_${agL.toLowerCase()}`;
                 if (!grupos[chave]) grupos[chave] = {
                     data: dt, dataTexto: dt ? dt.toLocaleDateString('pt-BR') : (e.data ? String(e.data).split(',')[0] : 'Sem data'),
-                    agente: agL, totalQtd: 0, viagens: 0, hI: hora, hF: hora, monthKey: dt ? `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}` : '9999-99'
+                    agente: agL, totalQtd: 0, viagens: 0, fontes: [], hI: hora, hF: hora,
+                    monthKey: dt ? `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}` : '9999-99'
                 };
                 grupos[chave].totalQtd += Number(e.qtd) || 0;
                 grupos[chave].viagens++;
+                if (e.__recordId !== undefined && e.__deliveryIndex !== undefined) {
+                    grupos[chave].fontes.push({
+                        recordId: String(e.__recordId), deliveryIndex: Number(e.__deliveryIndex),
+                        qtd: Number(e.qtd) || 0, data: String(e.data || ''), agente: String(e.agente || '')
+                    });
+                }
                 if (hora) {
                     if (!grupos[chave].hI || hora < grupos[chave].hI) grupos[chave].hI = hora;
                     if (!grupos[chave].hF || hora > grupos[chave].hF) grupos[chave].hF = hora;
@@ -2822,10 +3232,20 @@ function clearFormFields() {
             function montarEntregaRelatorio(x) {
                 const infoH = (x.hI && x.hF && x.hI !== x.hF) ? `das ${x.hI} às ${x.hF}` : (x.hI ? `às ${x.hI}` : '');
                 const infoV = x.viagens > 1 ? `${x.viagens} viagens` : '1 lançamento';
+                let acaoEditar = '';
+                if (isA && usuarioPodeCorrigirEntregaAgua() && Array.isArray(x.fontes) && x.fontes.length) {
+                    const chaveEdicao = String(++proximaChaveEdicaoAgua);
+                    window.__edicoesEntregaAgua[chaveEdicao] = {
+                        beneficiario: i.n, dataTexto: x.dataTexto, agente: x.agente,
+                        totalQtd: Number(x.totalQtd) || 0, fontes: x.fontes.map(f => ({ ...f }))
+                    };
+                    acaoEditar = `<div class="individual-delivery-actions no-print"><button type="button" class="btn-editar-entrega-agua" onclick="abrirModalEdicaoEntregaAgua('${chaveEdicao}')">✏️ Corrigir total do dia</button></div>`;
+                }
                 return `<div class="individual-delivery-row">
                             <div class="individual-delivery-date">${x.dataTexto}</div>
                             <div class="individual-delivery-detail"><strong>${Number(x.totalQtd.toFixed(2))}${u}</strong> por <strong>${x.agente}</strong>
                               <small>${infoV}${infoH ? ` · ${infoH}` : ''}</small>
+                              ${acaoEditar}
                             </div>
                         </div>`;
             }
